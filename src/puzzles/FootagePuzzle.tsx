@@ -4,6 +4,7 @@ import { FootageFrame, FRAME_H, FRAME_W, FRAMES } from '../art/footage'
 import { playSfx } from '../audio/sound'
 import { FeedbackLine } from '../components/PuzzleContainer'
 import { ZoomPan } from '../components/ZoomPan'
+import { celebrate, fumble } from '../state/celebrate'
 import { usePuzzleState } from '../state/progress'
 
 function shuffled(): number[] {
@@ -156,12 +157,13 @@ export function FootagePuzzle({ onSolved }: { onSolved: () => void }) {
 
   const play = () => {
     if (order.every((v, i) => v === i)) {
-      playSfx('success')
+      celebrate()
       setPlaying(true)
     } else {
       setFeedback('error')
       setShake((s) => s + 1)
       playSfx('error')
+      fumble()
     }
   }
 

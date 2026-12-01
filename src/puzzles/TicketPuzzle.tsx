@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { C, rng } from '../art/props'
 import { playSfx } from '../audio/sound'
+import { celebrate } from '../state/celebrate'
 import { usePuzzleState } from '../state/progress'
 
 const TW = 600
@@ -261,7 +262,7 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
   useEffect(() => {
     if (!solved || solvedOnce.current) return
     solvedOnce.current = true
-    playSfx('success')
+    celebrate()
     const t = setTimeout(() => onSolvedRef.current(), 2600)
     return () => clearTimeout(t)
   }, [solved])

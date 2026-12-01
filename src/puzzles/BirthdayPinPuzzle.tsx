@@ -3,6 +3,7 @@ import { clayAsset } from '../components/clayAsset'
 import { useEffect, useState } from 'react'
 import { C } from '../art/props'
 import { playSfx } from '../audio/sound'
+import { celebrate, fumble } from '../state/celebrate'
 
 export const PIN = '812'
 
@@ -112,11 +113,13 @@ export function Keypad({ onUnlock }: { onUnlock: () => void }) {
     if (code === PIN) {
       setState('ok')
       playSfx('unlock')
+      celebrate()
       setTimeout(onUnlock, 1300)
     } else {
       setState('error')
       setShake((s) => s + 1)
       playSfx('error')
+      fumble()
       setTimeout(() => setCode(''), 600)
     }
   }

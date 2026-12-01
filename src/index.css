@@ -25,6 +25,26 @@ body,
   height: 100%;
 }
 
+/* A candy-cane cursor everywhere; anything clickable keeps the normal hand, text fields the text cursor. */
+html {
+  cursor:
+    url('./assets/ui/cursor-cane.svg') 3 3,
+    auto;
+}
+a,
+button,
+[role='button'],
+[role='tab'],
+label[for],
+select,
+summary {
+  cursor: pointer;
+}
+input,
+textarea {
+  cursor: text;
+}
+
 body {
   margin: 0;
   background: var(--color-navy-deep);
@@ -749,5 +769,129 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .snow-spray {
     display: none;
+  }
+}
+
+/* A tiny festive burst where the player clicks (see components/ClickSparkles.tsx). */
+.click-burst {
+  position: fixed;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.click-burst span {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  transform: rotate(var(--a)) translateX(4px);
+  animation: click-burst 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes click-burst {
+  to {
+    transform: rotate(var(--a)) translateX(22px) scale(0.35);
+    opacity: 0;
+  }
+}
+
+/* Solved-puzzle celebration: confetti and snowflakes falling over everything (components/Celebration.tsx). */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti {
+  position: absolute;
+  top: -4vh;
+  border-radius: 2px;
+  animation: confetti-fall ease-in forwards;
+}
+.confetti-snow {
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #fff 40%, #dfe9f6 75%);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--fall)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* The progress light flares when its puzzle is solved. */
+.bulb-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bulb-flare 0.8s ease-out 3;
+}
+@keyframes bulb-flare {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulb-flare {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+/* Hidden golden bells: a faint twinkle now and then, and a pop-and-fade when collected. */
+.bell-idle,
+.bell-taken {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+.bell-taken {
+  animation: bell-taken 0.5s ease-out forwards;
+}
+@keyframes bell-taken {
+  40% {
+    transform: scale(1.6) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.4) translateY(-30px);
+    opacity: 0;
+  }
+}
+.bell-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bell-glint 9s ease-in-out infinite;
+}
+@keyframes bell-glint {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  93% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-glint {
+    animation: none;
   }
 }

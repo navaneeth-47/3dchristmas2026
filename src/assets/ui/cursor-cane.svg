@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Candy-cane cursor: the straight end (top-left) is the pointer tip; the hook curls at the bottom -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4 L18 18 A4.5 4.5 0 0 0 24.4 11.6 L23.2 10.4" stroke="#3a1414" stroke-width="6.4"/>
+    <path d="M4 4 L18 18 A4.5 4.5 0 0 0 24.4 11.6 L23.2 10.4" stroke="#ffffff" stroke-width="4.2"/>
+    <path d="M4 4 L18 18 A4.5 4.5 0 0 0 24.4 11.6 L23.2 10.4" stroke="#e23b3b" stroke-width="4.2" stroke-dasharray="2.4 2.6" stroke-linecap="butt"/>
+    <path d="M5.2 4.4 L17.6 16.8" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
+  </g>
+</svg>

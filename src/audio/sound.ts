@@ -1,7 +1,7 @@
 // All game audio is synthesised with the Web Audio API: no audio files to load,
 // and nothing plays until the player has interacted with the page.
 
-export type Sfx = 'click' | 'success' | 'error' | 'paper' | 'beep' | 'snap' | 'unlock' | 'bells' | 'shutter' | 'whoosh' | 'key'
+export type Sfx = 'click' | 'success' | 'pop' | 'error' | 'paper' | 'beep' | 'snap' | 'unlock' | 'bells' | 'shutter' | 'whoosh' | 'key'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -102,6 +102,13 @@ export function playSfx(name: Sfx) {
         tone(f * 2, t + i * 0.09, 0.35, { type: 'sine', vol: 0.05 })
       })
       jingle(t + 0.3, 5)
+      break
+    case 'pop':
+      // a short confetti-popper burst: a bright pop, then a brief papery fizz (about a third of a second)
+      noise(t, 0.09, { vol: 0.4, freq: 1400, q: 0.8, sweepTo: 4200 })
+      tone(520, t, 0.07, { type: 'triangle', vol: 0.12 })
+      noise(t + 0.04, 0.28, { vol: 0.1, freq: 6500, q: 1.5, type: 'highpass' })
+      ;[2400, 3100, 2750].forEach((f, i) => tone(f, t + 0.06 + i * 0.05, 0.12, { type: 'sine', vol: 0.03 }))
       break
     case 'error':
       tone(330, t, 0.16, { type: 'triangle', vol: 0.16 })

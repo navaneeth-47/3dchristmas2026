@@ -1,6 +1,10 @@
 import { AnimatePresence } from 'framer-motion'
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react'
 import { AudioManager } from './components/AudioManager'
+import { Celebration } from './components/Celebration'
+import { ClickSparkles } from './components/ClickSparkles'
+import { PipQuip } from './components/PipQuip'
+import { BellToast } from './components/HiddenBell'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
 import { preloadJourney } from './components/journeyAssets'
@@ -157,6 +161,10 @@ function Game() {
 export default function App() {
   return (
     <DesktopOnly>
+      <ClickSparkles />
+      <Celebration />
+      <PipQuip />
+      <BellToast />
       <ProgressProvider>
         <Game />
       </ProgressProvider>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { playSfx } from '../../audio/sound'
 import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -37,6 +38,8 @@ export default function Level5Clay({ onComplete }: LevelProps) {
           onClick={() => observe('Family photos. They look so happy together.')}
         />
         <ClayLayer label="Christmas tree" name="l5-tree" box={L.tree} onClick={() => observe('The tree smells of fresh pine.')} />
+        {/* hidden golden bell: among the gold baubles on the tree */}
+        <HiddenBell id="l5" x={1411} y={420} size={25} tint="#5a4a2c" tintStrength={0.18} />
         <ClayLayer
           label="Folded note"
           name="l5-note"

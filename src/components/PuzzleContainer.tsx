@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
+import { celebrate, fumble } from '../state/celebrate'
 
 /** Lower-case, strip accents, and collapse everything that is not a letter or digit. */
 export function normalize(value: string) {
@@ -69,12 +70,13 @@ export function AnswerForm({
     if (state === 'success' || !value.trim()) return
     if (check(value)) {
       setState('success')
-      playSfx('success')
+      celebrate()
       setTimeout(onCorrect, 900)
     } else {
       setState('error')
       setShakeKey((k) => k + 1)
       playSfx('error')
+      fumble()
     }
   }
 

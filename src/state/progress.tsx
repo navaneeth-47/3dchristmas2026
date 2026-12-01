@@ -16,6 +16,8 @@ export interface Progress {
   storyUnlocked: boolean
   muted: boolean
   musicOn: boolean
+  /** Hidden golden bells found in this playthrough (ids like 'l1'). */
+  eggs: string[]
 }
 
 const fresh = (): Progress => ({
@@ -29,6 +31,7 @@ const fresh = (): Progress => ({
   storyUnlocked: false,
   muted: false,
   musicOn: true,
+  eggs: [],
 })
 
 function load(): Progress {

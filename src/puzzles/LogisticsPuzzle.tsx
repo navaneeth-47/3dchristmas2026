@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
 import { CatalystMark } from '../components/Catalyst'
+import { celebrate, fumble } from '../state/celebrate'
 import { normalize } from '../components/PuzzleContainer'
 
 export const WAREHOUSE_ADDRESS = '24 Frost Road, Rovaniemi Industrial District'
@@ -72,12 +73,13 @@ function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boo
     setTimeout(() => {
       setLoading(false)
       if (isPlate(plate) && isCompany(company)) {
-        playSfx('success')
+        celebrate()
         onFound()
       } else {
         setError('No vehicle found. Check the details and try again.')
         setShake((s) => s + 1)
         playSfx('error')
+        fumble()
       }
     }, 700)
   }

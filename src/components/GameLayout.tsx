@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { levelMeta } from '../data/levels'
+import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
+import { BellCounter } from './HiddenBell'
 import { HintButton } from './HintButton'
 
 // Testing aid: on while developing, or on the live site when the URL has ?test.
@@ -61,7 +63,7 @@ function SkipAnswer({ level }: { level: number }) {
 const BULBS = ['#EA4335', '#F9C846', '#8BCDF2', '#18865B', '#EA4335', '#F9C846', '#8BCDF2', '#18865B']
 
 /** Eight Christmas lights: one lights up for each solved level. */
-export function ProgressLights({ level }: { level: number }) {
+export function ProgressLights({ level, solved = false, flare = false }: { level: number; solved?: boolean; flare?: boolean }) {
   const { progress } = useProgress()
   return (
     <svg viewBox="0 0 184 30" className="h-6 w-auto sm:h-7" role="img" aria-label={`${progress.completed.length} of 8 clues solved`}>
@@ -69,8 +71,11 @@ export function ProgressLights({ level }: { level: number }) {
       {BULBS.map((c, i) => {
         const x = 12 + i * 22.5
         const y = 9 + Math.sin(((i + 0.5) / 4) * Math.PI) * 2.5
-        const lit = progress.completed.includes(i + 1)
-        const current = i + 1 === level && !lit
+        const isCurrent = i + 1 === level
+        // the current level's bulb lights as soon as its puzzle is solved, and flares while celebrating
+        const lit = progress.completed.includes(i + 1) || (isCurrent && solved)
+        const flaring = isCurrent && flare
+        const current = isCurrent && !lit
         return (
           <g key={i}>
             <rect x={x - 2.5} y={y - 2} width={5} height={5} rx={1} fill="#3A4A3E" />
@@ -79,12 +84,13 @@ export function ProgressLights({ level }: { level: number }) {
               cy={y + 10}
               rx={5.5}
               ry={8}
-              fill={lit ? c : '#53627a'}
-              opacity={lit ? 1 : current ? 0.9 : 0.55}
+              fill={lit || flaring ? c : '#53627a'}
+              opacity={lit || flaring ? 1 : current ? 0.9 : 0.55}
               stroke={current ? '#fff' : 'none'}
               strokeWidth={1.5}
             />
-            {lit && <ellipse cx={x} cy={y + 10} rx={9} ry={11} fill={c} opacity={0.25} />}
+            {(lit || flaring) && <ellipse cx={x} cy={y + 10} rx={9} ry={11} fill={c} opacity={0.25} />}
+            {flaring && <ellipse className="bulb-flare" cx={x} cy={y + 10} rx={9} ry={11} fill={c} />}
           </g>
         )
       })}
@@ -94,10 +100,16 @@ export function ProgressLights({ level }: { level: number }) {
 
 export function GameLayout({ level, onHome, children }: { level: number; onHome: () => void; children: ReactNode }) {
   const meta = levelMeta(level)
+  const { progress } = useProgress()
+  const phase = progress.levelPhase[level]
+  const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
+  const flare = useFlare()
   return (
     <div className="relative h-full bg-navy-deep">
       {/* No bar: only the controls float over the scene, each on frosted glass. Clicks between them reach the room. */}
-      <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5">
+      <header
+        className={`game-header pointer-events-none absolute inset-x-0 top-0 ${flare ? 'z-[45]' : 'z-30'} flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5`}
+      >
         <div className="frost-pill pointer-events-auto flex min-w-0 items-center gap-3 rounded-full py-1 pr-4 pl-1">
           <button type="button" className="icon-btn icon-btn-glass" aria-label="Main menu" onClick={onHome}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
@@ -118,11 +130,12 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
           </div>
         </div>
         <div className="frost-pill pointer-events-auto hidden rounded-full px-3 py-1.5 sm:block">
-          <ProgressLights level={level} />
+          <ProgressLights level={level} solved={solved} flare={flare} />
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
+          <BellCounter />
           <SoundButtons dark />
         </div>
       </header>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -43,6 +44,8 @@ export default function Level1Clay({ onComplete }: LevelProps) {
           onClick={() => setOpen(true)}
         />
         <ClayLayer label="Mug of cocoa" name="l1-mug" box={L.mug} onClick={() => observe("Santa's cocoa. It's still warm.")} />
+        {/* hidden golden bell: tucked behind Santa's mug on the desk */}
+        <HiddenBell id="l1" x={927} y={414} size={28} dim={0.92} tint="#7a4424" tintStrength={0.3} cover={{ name: 'l1-mug', box: L.mug }} />
         <ClayLayer label="Presents" name="l1-gifts" box={L.gifts} onClick={() => observe('Presents for the big night.')} />
         <ClayLayer label="Christmas tree" name="l1-tree" box={L.tree} onClick={() => observe('The tree lights are still twinkling.')} />
         <ClayPip mood={solved ? 'excited' : 'worried'} x={190} y={834} h={400} />

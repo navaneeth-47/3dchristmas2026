@@ -1,12 +1,21 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useState } from 'react'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { ProgressLights } from '../components/GameLayout'
 import { PoweredByCatalyst } from '../components/Catalyst'
+import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
+import { PostcardModal } from '../components/Postcard'
+import { useProgress } from '../state/progress'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
 export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => void; onPlayAgain: () => void }) {
+  const { progress } = useProgress()
+  const bells = (progress.eggs ?? []).length
+  const unlocked = bells >= BELL_TOTAL
+  const [postcard, setPostcard] = useState(false)
+  const [lockedNote, setLockedNote] = useState(false)
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
       {/* Christmas saved: Santa and Pip celebrate in the twinkling village. */}
@@ -66,9 +75,50 @@ export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => v
             Play Again
           </button>
         </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="mt-8">
+        {/* The secret gift: Santa's postcard, unlocked by finding every hidden golden bell. */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.55 }}
+          className="mt-5 flex flex-col items-center gap-2"
+        >
+          <button
+            type="button"
+            aria-disabled={!unlocked}
+            className={`btn btn-sm gap-2 ${unlocked ? 'btn-green' : 'btn-light opacity-80'}`}
+            onClick={() => {
+              if (unlocked) {
+                playSfx('pop')
+                setPostcard(true)
+              } else {
+                playSfx('error')
+                setLockedNote(true)
+              }
+            }}
+          >
+            {unlocked ? '🎁 Get Santa’s postcard' : '🔒 Secret gift'}
+            <span className="flex items-center gap-1 rounded-full bg-black/10 py-0.5 pr-2 pl-1 text-xs">
+              <BellArt size={16} />
+              {bells}/{BELL_TOTAL}
+            </span>
+          </button>
+          <AnimatePresence>
+            {!unlocked && lockedNote && (
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="frost-pill rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+              >
+                Find all {BELL_TOTAL} hidden golden bells to unlock this secret gift.
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="mt-6">
           <PoweredByCatalyst size="lg" />
         </motion.div>
+        <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
       </div>
     </div>
   )

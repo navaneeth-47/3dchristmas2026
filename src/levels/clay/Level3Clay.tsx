@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { playSfx } from '../../audio/sound'
+import { CatalystMarkColor } from '../../components/Catalyst'
 import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
+import { HiddenBell } from '../../components/HiddenBell'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -22,6 +24,9 @@ preloadClay([
   'pip-worried',
   'pip-pointing',
 ])
+
+// Where the logo sits on the mug's front face, in scene units (the mug is part of the room picture).
+const MUG = { x: 1001.9, y: 440.6, w: 16.3, h: 19 }
 
 const L = {
   computer: { x: 692, y: 310, w: 250, h: 146 },
@@ -63,7 +68,32 @@ export default function Level3Clay({ onComplete }: LevelProps) {
           onClick={() => observe('Charts of delivery routes. Some are crossed out.')}
         />
         <ClayLayer label="Server rack" name="l3-server" box={L.server} onClick={() => observe('The servers are humming quietly.')} />
+        {/* hidden golden bell: in the dark corner behind the server rack */}
+        <HiddenBell id="l3" x={1426} y={594} size={28} dim={0.7} tint="#24335e" tintStrength={0.4} cover={{ name: 'l3-server', box: L.server }} />
         <ClayLayer label="Clipboard" name="l3-clipboard" box={L.clipboard} onClick={() => observe('Notes about missing deliveries.')} />
+        {/* A Catalyst print on the coffee mug by the computer. Multiply lets the mug's own clay shading show through. */}
+        <CatalystMarkColor
+          x={MUG.x}
+          y={MUG.y}
+          width={MUG.w}
+          height={MUG.h}
+          opacity={0.9}
+          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
+        />
+        <text
+          x={MUG.x + MUG.w / 2}
+          y={MUG.y + MUG.h + 5.5}
+          textAnchor="middle"
+          fontFamily="Nunito, sans-serif"
+          fontWeight={900}
+          fontSize={4.9}
+          letterSpacing={0.2}
+          fill="#1F2533"
+          opacity={0.9}
+          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
+        >
+          Catalyst
+        </text>
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />
