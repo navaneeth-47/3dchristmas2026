@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { ProgressLights } from '../components/GameLayout'
+import { PoweredByCatalyst } from '../components/Catalyst'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
@@ -64,6 +65,9 @@ export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => v
           >
             Play Again
           </button>
+        </motion.div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.7 }} className="mt-8">
+          <PoweredByCatalyst size="lg" />
         </motion.div>
       </div>
     </div>

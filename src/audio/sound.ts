@@ -45,6 +45,7 @@ function tone(
   g.connect(dest ?? master)
   osc.start(start)
   osc.stop(start + dur + 0.05)
+  return osc
 }
 
 function noise(start: number, dur: number, { vol = 0.2, freq = 2000, q = 1, type = 'bandpass' as BiquadFilterType, sweepTo = 0 } = {}) {
@@ -133,22 +134,40 @@ export function playSfx(name: Sfx) {
 }
 
 /** Plays a Morse message (".-.. / .-") as audio. Returns its total length in ms. */
+let morseTones: OscillatorNode[] = []
+
+/** Silences any Morse beeps still scheduled (used before a replay so two runs never overlap). */
+export function stopMorse() {
+  for (const o of morseTones) {
+    try {
+      o.stop()
+    } catch {
+      // already finished
+    }
+  }
+  morseTones = []
+}
+
 export function playMorse(code: string, unitMs = 95) {
+  stopMorse()
   const ac = audio()
   if (!ac || muted) return 0
   let t = ac.currentTime + 0.05
   const u = unitMs / 1000
   for (const ch of code) {
     if (ch === '.') {
-      tone(620, t, u, { type: 'sine', vol: 0.22, attack: 0.004 })
+      const o = tone(620, t, u, { type: 'sine', vol: 0.22, attack: 0.004 })
+      if (o) morseTones.push(o)
       t += u * 2
     } else if (ch === '-') {
-      tone(620, t, u * 3, { type: 'sine', vol: 0.22, attack: 0.004 })
+      const o = tone(620, t, u * 3, { type: 'sine', vol: 0.22, attack: 0.004 })
+      if (o) morseTones.push(o)
       t += u * 4
     } else if (ch === ' ') {
       t += u * 2
     } else if (ch === '/') {
-      t += u * 1
+      // " / " = 2 + 2 + 2, plus the symbol gap: 7 units between words, matching the lamp
+      t += u * 2
     }
   }
   return (t - ac.currentTime) * 1000

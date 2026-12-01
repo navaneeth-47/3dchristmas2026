@@ -238,7 +238,8 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     if (!el) return
     const ro = new ResizeObserver(([e]) => {
       const width = e.contentRect.width
-      const want: LayoutName = width < 640 ? 'tall' : 'wide'
+      // The tall board is for narrow (phone-width) windows, not for short ones where the box shrinks.
+      const want: LayoutName = window.innerWidth < 640 ? 'tall' : 'wide'
       const current = stateRef.current
       if ((current.layout ?? 'wide') !== want) {
         const next = relayout(current, pieces, want)
@@ -252,13 +253,18 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     return () => ro.disconnect()
   }, [pieces, setSaved])
 
+  // Held in a ref: the parent passes a new arrow each render, which must not cancel the timer.
+  const onSolvedRef = useRef(onSolved)
+  useEffect(() => {
+    onSolvedRef.current = onSolved
+  })
   useEffect(() => {
     if (!solved || solvedOnce.current) return
     solvedOnce.current = true
     playSfx('success')
-    const t = setTimeout(onSolved, 2600)
+    const t = setTimeout(() => onSolvedRef.current(), 2600)
     return () => clearTimeout(t)
-  }, [solved, onSolved])
+  }, [solved])
 
   const target = (i: number): Pt => [L.slot.x + pieces[i].bbox.x, L.slot.y + pieces[i].bbox.y]
 
@@ -307,7 +313,11 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
   return (
     <div>
       <p className="mb-3 text-center font-display text-base text-navy/70">Drag the torn pieces together to rebuild the ticket.</p>
-      <div ref={wrap} className="relative mx-auto w-full touch-none select-none" style={{ maxWidth: LAYOUTS.wide.w, height: L.h * scale }}>
+      <div
+        ref={wrap}
+        className="relative mx-auto w-full touch-none select-none"
+        style={{ maxWidth: `min(${LAYOUTS.wide.w}px, calc((100dvh - 250px) * ${LAYOUTS.wide.w / LAYOUTS.wide.h}))`, height: L.h * scale }}
+      >
         <div
           className="absolute top-0 left-0 rounded-3xl bg-[#7E4E30]"
           style={{ width: L.w, height: L.h, transform: `scale(${scale})`, transformOrigin: '0 0' }}

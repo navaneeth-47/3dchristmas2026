@@ -28,7 +28,7 @@ export function WallCalendar() {
           <span key={i} className="h-3 w-1.5 rounded-full bg-[#8A96A6]" />
         ))}
       </div>
-      <div className="relative h-24 overflow-hidden bg-[#2C3E63] sm:h-32">
+      <div className="relative h-14 overflow-hidden bg-[#2C3E63] sm:h-16">
         {/* The clay night road with the delivery van. */}
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${clayAsset('pano-night')})` }}>
           <img src={clayAsset('v-van')} alt="" className="absolute bottom-[6%] left-[30%] h-[58%] drop-shadow-lg" />
@@ -37,8 +37,8 @@ export function WallCalendar() {
           North Star Logistics
         </div>
       </div>
-      <div className="p-3 sm:p-5">
-        <div className="mb-2 font-display text-3xl font-bold tracking-[0.15em] text-navy">DECEMBER</div>
+      <div className="p-3">
+        <div className="mb-1.5 font-display text-2xl font-bold tracking-[0.15em] text-navy">DECEMBER</div>
         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md bg-[#D6DEE8] text-navy">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
             <div key={d} className="bg-[#F1F4F8] py-1 text-center text-[0.65rem] font-extrabold tracking-wider uppercase opacity-70 sm:text-xs">
@@ -48,7 +48,7 @@ export function WallCalendar() {
           {cells.map((day, i) => {
             const mark = day ? MARKS[day] : undefined
             return (
-              <div key={i} className="relative min-h-14 bg-white p-1 sm:min-h-[4.5rem] sm:p-1.5">
+              <div key={i} className="relative min-h-11 bg-white p-1 sm:min-h-[3rem] sm:p-1">
                 {day && <span className={`text-sm font-extrabold sm:text-base ${i % 7 >= 5 ? 'text-xred/80' : ''}`}>{day}</span>}
                 {mark && (
                   <>

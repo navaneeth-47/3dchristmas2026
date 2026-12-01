@@ -9,11 +9,14 @@ export function ZoomPan({
   aspect,
   maxZoom = 5,
   className = '',
+  maxHeight,
 }: {
   children: ReactNode
   aspect: number
   maxZoom?: number
   className?: string
+  /** CSS length; the viewer narrows so its height never exceeds this (keeps popups within the screen). */
+  maxHeight?: string
 }) {
   const [view, setView] = useState({ z: 1, x: 0, y: 0 })
   const [held, setHeld] = useState(false)
@@ -94,7 +97,7 @@ export function ZoomPan({
   }
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative mx-auto ${className}`} style={maxHeight ? { maxWidth: `calc(${maxHeight} * ${aspect})` } : undefined}>
       <div
         ref={box}
         className="relative w-full touch-none overflow-hidden rounded-2xl bg-navy-deep"

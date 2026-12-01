@@ -3,6 +3,8 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } 
 import { AudioManager } from './components/AudioManager'
 import { DesktopOnly } from './components/DesktopOnly'
 import { GameLayout } from './components/GameLayout'
+import { preloadJourney } from './components/journeyAssets'
+import { preloadClayFX } from './components/LazyClayFX'
 import { levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
@@ -49,8 +51,25 @@ function Game() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const level = Math.min(progress.currentLevel, 8)
   useEffect(() => {
+    // On the title screen, quietly fetch the level the player will start in (code and pictures)
+    // and the three.js effects, once the title picture has had its head start.
+    if (screen.name !== 'menu') return
+    const t = setTimeout(() => {
+      void LEVEL_LOADERS[level]()
+      preloadClayFX()
+    }, 800)
+    return () => clearTimeout(t)
+  }, [screen.name, level])
+
+  useEffect(() => {
     // Warm up the next chunk so the journey doesn't wait on the network.
-    if (screen.name === 'level' && level < 8) void LEVEL_LOADERS[level + 1]()
+    if (screen.name === 'level' && level < 8) {
+      void LEVEL_LOADERS[level + 1]()
+      // The journey screen and its pictures too, so it appears complete the moment the level ends.
+      void import('./components/ClayTransition')
+      const next = levelMeta(level + 1).arrival
+      if (next) void preloadJourney(next)
+    }
     if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
   }, [screen.name, level])
 

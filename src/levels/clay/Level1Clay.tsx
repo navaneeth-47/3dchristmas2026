@@ -50,7 +50,7 @@ export default function Level1Clay({ onComplete }: LevelProps) {
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l1Intro} onDone={() => setPhase('explore')} />}
       {solved && !open && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={open} onClose={() => setOpen(false)} title="A torn ticket" size="xl" done={solved}>
+      <InspectionModal open={open} onClose={() => setOpen(false)} title="A torn ticket" size="lg" done={solved}>
         {solved ? (
           <div className="mx-auto max-w-[600px]">
             <svg viewBox="0 0 600 260" className="w-full drop-shadow-lg">

@@ -46,7 +46,7 @@ function Sprite({ name, x, y, h, aspect, flip = false }: { name: string; x: numb
     <image href={clayAsset(name)} x={x - w / 2} y={y - h} width={w} height={h} transform={flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />
   )
 }
-const A = { santa: 273 / 411, nicholas: 256 / 431, boss: 272 / 446, side: 278 / 348, cheer: 359 / 459 }
+const A = { santa: 273 / 411, nicholas: 256 / 431, wave: 274 / 462 }
 
 /** The clay truck (cab on the right). Company and plate stay live text so they can be read and zoomed. */
 function ClayTruck({
@@ -91,47 +91,76 @@ function ClayTruck({
   )
 }
 
+/** Headlight glow, plus speed streaks while the truck is driving off (cab on the right). */
+function Motion({ x, streaks = true }: { x: number; streaks?: boolean }) {
+  return (
+    <>
+      <ellipse cx={x + 318} cy={262} rx={30} ry={11} fill="#fff6c8" opacity={0.75} />
+      {streaks && (
+        <g stroke="#E8EEF2" strokeWidth={3} strokeLinecap="round" opacity={0.6}>
+          <path d={`M${x - 10} 175 h-40 M${x - 4} 205 h-60 M${x - 10} 235 h-36`} />
+        </g>
+      )}
+    </>
+  )
+}
+
+/**
+ * CAM 02 over the factory's loading bay. Each still shows exactly what its caption says;
+ * the open loading-bay door is on the right (around x 424–480).
+ */
 function ClayYardScene({ index }: { index: number }) {
   return (
     <g>
-      {/* CAM 02 looks over the factory's loading bay */}
       <image href={clayAsset('l6-room')} x={-26} y={0} width={533} height={300} preserveAspectRatio="xMidYMid slice" />
-      {index === 0 && <Sprite name="santa-sneak" x={300} y={282} h={110} aspect={A.santa} />}
+      {/* 20:05 Santa arrives: he tiptoes in through the open loading-bay door */}
+      {index === 0 && (
+        <>
+          <g fill="#F4F7FB" opacity={0.75}>
+            {[0, 1, 2, 3].map((i) => (
+              <ellipse key={i} cx={430 - i * 22} cy={186 + i * 9} rx={5} ry={2.4} />
+            ))}
+          </g>
+          <Sprite name="santa-sneak" x={352} y={226} h={96} aspect={A.santa} />
+        </>
+      )}
+      {/* 20:12 Santa meets Nicholas: Nicholas waves hello, Santa walks up to him */}
       {index === 1 && (
         <>
-          <Sprite name="nicholas-sneak" x={205} y={282} h={112} aspect={A.nicholas} flip />
-          <Sprite name="santa-sneak" x={268} y={282} h={108} aspect={A.santa} />
+          <Sprite name="nicholas-wave" x={180} y={284} h={124} aspect={A.wave} />
+          <Sprite name="santa-sneak" x={268} y={284} h={116} aspect={A.santa} />
         </>
       )}
+      {/* 20:20 They inspect the stolen presents piled in the middle of the floor */}
       {index === 2 && (
         <>
-          <Sprite name="nicholas-sneak" x={330} y={284} h={112} aspect={A.nicholas} flip />
-          <Sprite name="santa-cheer" x={400} y={286} h={112} aspect={A.cheer} />
+          <image href={clayAsset('l6-crates')} x={196} y={156} width={88} height={130} />
+          <Sprite name="nicholas-sneak" x={160} y={286} h={112} aspect={A.nicholas} flip />
+          <Sprite name="santa-sneak" x={330} y={288} h={112} aspect={A.santa} />
         </>
       )}
+      {/* 20:31 A delivery truck rolls in; Santa and Nicholas duck behind the machine */}
       {index === 3 && (
         <>
-          <Sprite name="nicholas-sneak" x={60} y={284} h={104} aspect={A.nicholas} />
-          <Sprite name="santa-sneak" x={110} y={284} h={102} aspect={A.santa} />
-          <ClayTruck x={250} />
-          <ellipse cx={548} cy={258} rx={26} ry={10} fill="#fff6c8" opacity={0.7} />
+          <ClayTruck x={170} />
+          <Motion x={170} streaks={false} />
+          <Sprite name="nicholas-sneak" x={36} y={262} h={92} aspect={A.nicholas} flip />
+          <Sprite name="santa-sneak" x={78} y={268} h={92} aspect={A.santa} flip />
         </>
       )}
+      {/* 20:36 Santa and Nicholas climb into the back of the open truck */}
       {index === 4 && (
         <>
-          <Sprite name="boss-carry" x={55} y={282} h={96} aspect={A.boss} />
-          <Sprite name="sidekick-carry" x={110} y={282} h={78} aspect={A.side} />
-          <ClayTruck x={175} open />
-          <Sprite name="nicholas-sneak" x={205} y={262} h={92} aspect={A.nicholas} flip />
-          <Sprite name="santa-sneak" x={165} y={284} h={98} aspect={A.santa} flip />
+          <ClayTruck x={150} open />
+          <Sprite name="nicholas-sneak" x={196} y={238} h={84} aspect={A.nicholas} flip />
+          <Sprite name="santa-sneak" x={150} y={276} h={100} aspect={A.santa} flip />
         </>
       )}
+      {/* 20:40 The truck drives out through the loading-bay door */}
       {index === 5 && (
         <>
-          <ClayTruck x={150} />
-          <g stroke="#E8EEF2" strokeWidth={3} strokeLinecap="round" opacity={0.6}>
-            <path d="M140 170 h-40 M146 200 h-60 M140 230 h-36" />
-          </g>
+          <ClayTruck x={200} />
+          <Motion x={200} />
         </>
       )}
     </g>

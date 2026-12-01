@@ -4,6 +4,7 @@ import { Portrait } from '../art/characters'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { Snow } from '../components/Snow'
+import { PoweredByCatalyst } from '../components/Catalyst'
 import { clayAsset } from '../components/clayAsset'
 import { D } from '../data/dialogues'
 
@@ -126,6 +127,7 @@ export function StartScreen({
       >
         Credits
       </button>
+      <PoweredByCatalyst className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10" />
     </div>
   )
 }

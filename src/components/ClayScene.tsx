@@ -2,7 +2,7 @@ import type { Mood, PipPose } from '../art/characters'
 import { usePipLine } from '../state/pipMood'
 import type { ReactNode } from 'react'
 import { CLAY_FX } from '../data/clayFx'
-import { ClayFX } from './ClayFX'
+import { ClayFX } from './LazyClayFX'
 import { Hotspot, InteractiveScene } from './InteractiveScene'
 
 import { clayAsset } from './clayAsset'

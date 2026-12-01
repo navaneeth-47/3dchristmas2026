@@ -7,7 +7,17 @@ export const PHOTO_SRC = `${import.meta.env.BASE_URL}images/santa-claus-village-
 const PW = 1280
 const PH = 853
 
-const ACCEPTED = ['santaclausvillage', 'santasvillage', 'santavillage', 'rovaniemi', 'joulupukinpajakyla', 'santaclausholidayvillage']
+const ACCEPTED = [
+  'santaclausvillage',
+  'santaclausevillage',
+  'santasvillage',
+  'santavillage',
+  'rovaniemi',
+  'joulupukinpajakyla',
+  'santaclausholidayvillage',
+  'napapiiri',
+  'arcticcircle',
+]
 
 export function isPhotoPlace(value: string) {
   const v = normalize(value)
@@ -149,7 +159,7 @@ export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; phot
       {/* framed photograph */}
       <div
         className="mx-auto rounded-2xl bg-[#7E4E30] p-3 shadow-[inset_0_0_0_4px_#5B3A22,0_10px_30px_rgba(0,0,0,0.3)] sm:p-5"
-        style={{ maxWidth: 'calc(56vh * 1.5 + 64px)' }}
+        style={{ maxWidth: 'max(300px, min(640px, calc((100dvh - 420px) * 1.5 + 64px)))' }}
       >
         <div className="rounded-md bg-[#F4EBDD] p-2 sm:p-3">
           <ZoomPan aspect={PW / PH} maxZoom={6}>
@@ -173,7 +183,7 @@ export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; phot
         <a
           className={`btn btn-light btn-sm !border-2 !border-navy/10 ${url ? '' : 'pointer-events-none opacity-50'}`}
           href={url ?? undefined}
-          download="family-photograph.jpg"
+          download={photo ? 'family-photograph.webp' : 'family-photograph.jpg'}
         >
           Save photo ⤓
         </a>

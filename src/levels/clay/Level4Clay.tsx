@@ -50,7 +50,7 @@ export default function Level4Clay({ onComplete }: LevelProps) {
         />
       )}
       {phase === 'done' && !open && <DialogueBox lines={D.l4Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={open} onClose={() => setOpen(false)} title="Family photograph" size="xl" done={phase === 'done'}>
+      <InspectionModal open={open} onClose={() => setOpen(false)} title="Family photograph" size="lg" done={phase === 'done'}>
         <LandmarkPuzzle photo={clayAsset('l4-family-photo')} onSolved={() => setPhase('done')} />
       </InspectionModal>
     </div>

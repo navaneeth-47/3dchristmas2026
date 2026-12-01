@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
-import { playMorse } from '../audio/sound'
+import { playMorse, stopMorse } from '../audio/sound'
 import { AnswerForm, normalize } from '../components/PuzzleContainer'
 
 /** Santa's message to the lab: MEET BY LAKE. Letters are separated by spaces, words by " / ". */
@@ -92,6 +92,11 @@ export function MorsePuzzle({ onSolved }: { onSolved: () => void }) {
     const t = setTimeout(() => setI((n) => (n + 1) % steps.length), steps[i].ms)
     return () => clearTimeout(t)
   }, [i, run, steps, audioOn, solved])
+
+  useEffect(() => {
+    if (!audioOn) stopMorse()
+  }, [audioOn])
+  useEffect(() => stopMorse, [])
 
   const replay = () => {
     setI(0)

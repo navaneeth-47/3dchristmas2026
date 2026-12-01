@@ -6,7 +6,7 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { ZoomPan } from '../../components/ZoomPan'
 import { D } from '../../data/dialogues'
-import { FootagePuzzle, Playback } from '../../puzzles/FootagePuzzle'
+import { FootagePuzzle } from '../../puzzles/FootagePuzzle'
 import { LogisticsPuzzle } from '../../puzzles/LogisticsPuzzle'
 import { useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
@@ -35,7 +35,7 @@ const L = {
 /**
  * Level 7 in soft clay: the footage puzzle and the truck lookup share the security room.
  * intro → footage (sort the recordings on the computer) → reveal (they climbed into a truck) →
- * explore (the wall monitor now shows the truck; look it up on the computer) → done.
+ * explore (click the wall monitor to see the truck; look it up on the computer) → done.
  */
 export default function Level7Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'intro' | 'footage' | 'reveal' | 'explore' | 'done'>(7, 'intro')
@@ -81,23 +81,12 @@ export default function Level7Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l7ClayIntro} onDone={() => setPhase('footage')} />}
-      {phase === 'reveal' && !view && (
-        <DialogueBox
-          lines={D.l6Done}
-          onDone={() => {
-            setPhase('explore')
-            setView('monitor')
-          }}
-        />
-      )}
+      {phase === 'reveal' && !view && <DialogueBox lines={D.l7ClayReveal} onDone={() => setPhase('explore')} />}
       {phase === 'done' && !view && <DialogueBox lines={D.l7Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={view === 'monitor'} onClose={close} title="The truck · last security image 20:40" tone="dark" size="xl">
-        <ZoomPan aspect={FRAME_W / FRAME_H} maxZoom={8}>
+      <InspectionModal open={view === 'monitor'} onClose={close} title="The truck · last security image 20:40" tone="dark" size="lg">
+        <ZoomPan aspect={FRAME_W / FRAME_H} maxZoom={8} maxHeight="calc(100dvh - 190px)">
           <FootageFrame index={5} className="h-full w-full" grain={false} />
         </ZoomPan>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="font-display text-base text-winter">Zoom in on the truck’s number plate and company name, then look it up on the computer.</p>
-        </div>
       </InspectionModal>
       <InspectionModal
         open={view === 'computer'}
@@ -107,17 +96,14 @@ export default function Level7Clay({ onComplete }: LevelProps) {
         size={sorted && !justSolved ? 'lg' : 'xl'}
         done={phase === 'reveal' || phase === 'done'}
       >
+        {/* the same FootagePuzzle stays mounted after solving, so its playback ends on the last frame instead of restarting */}
         {!sorted || justSolved ? (
-          justSolved ? (
-            <Playback onDone={() => undefined} />
-          ) : (
-            <FootagePuzzle
-              onSolved={() => {
-                setJustSolved(true)
-                setPhase('reveal')
-              }}
-            />
-          )
+          <FootagePuzzle
+            onSolved={() => {
+              setJustSolved(true)
+              setPhase('reveal')
+            }}
+          />
         ) : (
           <LogisticsPuzzle onSolved={() => setPhase('done')} />
         )}

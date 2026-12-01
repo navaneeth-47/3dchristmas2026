@@ -51,7 +51,10 @@ export default function Level8Clay({ onComplete }: LevelProps) {
   // Same automatic story beats as the classic level.
   useEffect(() => {
     let t: number | undefined
-    if (phase === 'unlocked' && modal === null) t = window.setTimeout(() => setPhase('freeing'), 1500)
+    // Closing the keypad after the right PIN goes straight into the office.
+    if (phase === 'unlocked' && modal === null) setPhase('freeing')
+    // A save from the old classic version can stop at its lockdown step; the 3D story has the police instead.
+    else if (phase === 'lockdown') setPhase('caught')
     else if (phase === 'freeing') t = window.setTimeout(() => setPhase('rescue'), 2000)
     else if (phase === 'caught') {
       playSfx('beep')
@@ -122,20 +125,13 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <ClayFigure name="nicholas-wave" x={1320} y={850} h={390} aspect={274 / 460} />
             </>
           )}
-          {phase !== 'unlocked' && (
-            <ClayPip
-              mood={phase === 'caught' ? 'excited' : 'determined'}
-              pose={phase === 'caught' ? 'cheer' : undefined}
-              x={phase === 'caught' ? 270 : 330}
-              y={phase === 'caught' ? 880 : 850}
-              h={380}
-            />
-          )}
-          {phase === 'unlocked' && (
-            <motion.g initial={{ x: 0 }} animate={{ x: 1000 }} transition={{ delay: 0.3, duration: 1 }}>
-              <ClayPip mood="excited" pose="point" x={330} y={850} h={380} />
-            </motion.g>
-          )}
+          <ClayPip
+            mood={phase === 'caught' ? 'excited' : 'determined'}
+            pose={phase === 'caught' ? 'cheer' : undefined}
+            x={phase === 'caught' ? 270 : 330}
+            y={phase === 'caught' ? 880 : 850}
+            h={380}
+          />
         </ClayRoom>
       )}
       {note}
@@ -144,7 +140,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
       <AnimatePresence>
         {phase === 'caught' && (
           <motion.div
-            className="pointer-events-none absolute inset-x-0 top-6 z-20 flex justify-center px-4"
+            className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.4 }}

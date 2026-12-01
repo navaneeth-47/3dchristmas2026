@@ -95,9 +95,10 @@ export function ProgressLights({ level }: { level: number }) {
 export function GameLayout({ level, onHome, children }: { level: number; onHome: () => void; children: ReactNode }) {
   const meta = levelMeta(level)
   return (
-    <div className="flex h-full flex-col bg-navy-deep">
-      <header className="game-header relative z-30 flex items-center justify-between gap-2 border-b border-white/[0.06] bg-gradient-to-b from-[#1c2a45] to-navy-deep px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="relative h-full bg-navy-deep">
+      {/* No bar: only the controls float over the scene, each on frosted glass. Clicks between them reach the room. */}
+      <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5">
+        <div className="frost-pill pointer-events-auto flex min-w-0 items-center gap-3 rounded-full py-1 pr-4 pl-1">
           <button type="button" className="icon-btn icon-btn-glass" aria-label="Main menu" onClick={onHome}>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
               <path
@@ -111,19 +112,21 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
             </svg>
           </button>
           <div className="min-w-0 leading-tight">
-            <div className="truncate font-display text-base font-semibold tracking-wide text-white/95 sm:text-lg">{meta.title}</div>
+            <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
+              {meta.title}
+            </div>
           </div>
         </div>
-        <div className="hidden sm:block">
+        <div className="frost-pill pointer-events-auto hidden rounded-full px-3 py-1.5 sm:block">
           <ProgressLights level={level} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
           <SoundButtons dark />
         </div>
       </header>
-      <main className="relative min-h-0 flex-1">{children}</main>
+      <main className="relative h-full">{children}</main>
       <HintButton level={level} />
     </div>
   )

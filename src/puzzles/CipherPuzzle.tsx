@@ -55,12 +55,12 @@ export function SecretNote({ decoded }: { decoded: boolean }) {
       animate={{ rotateX: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: [0.2, 0.8, 0.3, 1] }}
       style={{ transformOrigin: 'top center', transformPerspective: 900 }}
-      className="paper-texture relative mx-auto max-w-lg rounded-md px-6 py-8 text-center shadow-[0_10px_30px_rgba(36,53,75,0.25)] sm:px-10"
+      className="paper-texture relative mx-auto max-w-lg rounded-md px-6 py-5 text-center shadow-[0_10px_30px_rgba(36,53,75,0.25)] sm:px-10"
     >
       {/* fold crease */}
       <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[#E2D3B8]" />
       <div className="pointer-events-none absolute inset-x-0 top-1/2 h-6 -translate-y-6 bg-gradient-to-b from-transparent to-black/[0.03]" />
-      <p className="font-type text-3xl tracking-[0.16em] whitespace-nowrap text-navy sm:text-5xl" aria-label={`Encoded message: ${ENCODED}`}>
+      <p className="font-type text-3xl tracking-[0.16em] whitespace-nowrap text-navy sm:text-[2.6rem]" aria-label={`Encoded message: ${ENCODED}`}>
         {ENCODED}
       </p>
       {decoded && (
@@ -68,8 +68,8 @@ export function SecretNote({ decoded }: { decoded: boolean }) {
           TOY FACTORY
         </motion.p>
       )}
-      <p className="mt-6 font-hand text-2xl leading-snug text-[#5B3A22] sm:text-3xl">“Remember how we used to count three steps backward?”</p>
-      <p className="mt-2 text-right font-hand text-2xl text-[#5B3A22]">— N.</p>
+      <p className="mt-4 font-hand text-2xl leading-snug text-[#5B3A22]">“Remember how we used to count three steps backward?”</p>
+      <p className="mt-1 text-right font-hand text-xl text-[#5B3A22]">— N.</p>
     </motion.div>
   )
 }

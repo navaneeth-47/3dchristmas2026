@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Portrait } from '../art/characters'
 
 // Phones and tablets: touch-only devices, or any screen too narrow for the scenes.
@@ -18,9 +18,21 @@ function useIsMobile() {
 /** The game is made for PCs and laptops; on phones and tablets it shows a friendly notice instead. */
 export function DesktopOnly({ children }: { children: ReactNode }) {
   const mobile = useIsMobile()
-  if (!mobile) return <>{children}</>
+  // Once the game has started on a big screen, keep it mounted under the notice: narrowing the window
+  // (e.g. snapping it to half the screen) must not lose an open puzzle. Phones never load the game.
+  const started = useRef(!mobile)
+  if (!mobile) started.current = true
   return (
-    <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#1c2a45] to-navy-deep px-6 text-center text-white">
+    <>
+      {started.current && children}
+      {mobile && <MobileNotice />}
+    </>
+  )
+}
+
+function MobileNotice() {
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-[#1c2a45] to-navy-deep px-6 text-center text-white">
       <div className="rounded-full bg-gradient-to-b from-gold/70 to-gold/20 p-1">
         <Portrait who="pip" size={96} mood="worried" />
       </div>

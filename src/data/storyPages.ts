@@ -24,8 +24,7 @@ export const STORY_PAGES: StoryPage[] = [
     heading: 'The Meeting',
     lines: [
       'Santa met Nicholas near the frozen lake.',
-      'They decided to investigate the toy factory together.',
-      'In their hurry, Nicholas accidentally left his family photograph behind.',
+      'They decided to investigate the toy factory together, and set off for the factory straight away.',
     ],
   },
   {

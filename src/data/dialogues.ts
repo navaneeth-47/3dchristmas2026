@@ -5,7 +5,7 @@ export const D = {
   title: [{ who: 'pip', text: 'Santa is missing! We need to find him before Christmas!', mood: 'worried' }],
 
   l1Intro: [
-    { who: 'pip', text: "Detective, Santa has gone missing, and it's Christmas tomorrow!", mood: 'worried', pose: 'wave' },
+    { who: 'pip', text: "Santa has gone missing, and it's Christmas tomorrow!", mood: 'worried', pose: 'wave' },
     {
       who: 'pip',
       text: "We've got to save him before then. Let's search his workbench. Maybe we'll find something.",
@@ -50,6 +50,13 @@ export const D = {
     { who: 'pip', text: 'Santa and Nicholas sneaked into that truck!', mood: 'surprised' },
     { who: 'pip', text: 'I wonder what they were investigating.', mood: 'thinking', pose: 'think' },
     { who: 'pip', text: 'We need to find out where it went.', mood: 'determined', pose: 'hips' },
+  ],
+
+  // 3D version: after the footage, Pip points at the wall screen, which now shows the truck.
+  l7ClayReveal: [
+    { who: 'pip', text: 'Santa and Nicholas sneaked into that truck!', mood: 'surprised' },
+    { who: 'pip', text: 'I wonder what they were investigating.', mood: 'thinking', pose: 'think' },
+    { who: 'pip', text: 'We need to find out where the truck went. The big screen is showing it now!', mood: 'determined', pose: 'point' },
   ],
 
   // 3D version: the footage puzzle moves to the security room, so the factory ends at the camera.

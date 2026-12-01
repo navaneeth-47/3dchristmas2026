@@ -15,7 +15,7 @@ export function useObservation() {
   }, [])
 
   const node = (
-    <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-4">
+    <div className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-20 flex justify-center px-4">
       <AnimatePresence>
         {text && (
           <motion.div

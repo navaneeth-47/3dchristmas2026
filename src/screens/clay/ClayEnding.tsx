@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { playSfx } from '../../audio/sound'
-import { ClayFX } from '../../components/ClayFX'
+import { ClayFX } from '../../components/LazyClayFX'
 import { clayAsset } from '../../components/clayAsset'
 import { DialogueBox } from '../../components/DialogueBox'
 import { D } from '../../data/dialogues'
