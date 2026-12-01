@@ -1,0 +1,66 @@
+import { useState } from 'react'
+import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { DialogueBox } from '../../components/DialogueBox'
+import { InspectionModal } from '../../components/InspectionModal'
+import { useObservation } from '../../components/Toast'
+import { D } from '../../data/dialogues'
+import { TicketArt, TicketPuzzle } from '../../puzzles/TicketPuzzle'
+import { useLevelPhase } from '../../state/progress'
+import type { LevelProps } from '../types'
+
+preloadClay(['l1-room', 'l1-lamp', 'l1-ticket-torn', 'l1-ticket-whole', 'l1-mug', 'l1-gifts', 'l1-tree', 'pip-worried', 'pip-happy', 'pip-pointing'])
+
+// Where each object sits in the 1536×864 room render (from the outline cut-outs).
+const L = {
+  lamp: { x: 458, y: 216, w: 160, h: 206 },
+  ticketTorn: { x: 645, y: 374, w: 237, h: 76 },
+  ticketWhole: { x: 659.5, y: 379, w: 208, h: 74 },
+  mug: { x: 910, y: 328, w: 124, h: 106 },
+  gifts: { x: 1152, y: 610, w: 290, h: 208 },
+  tree: { x: 1306, y: 250, w: 230, h: 480 },
+}
+
+/**
+ * Level 1 in the soft clay 3D style. Same story, phases and puzzle as the classic level;
+ * the scene is one clay room render with five of its objects made clickable in place.
+ */
+export default function Level1Clay({ onComplete }: LevelProps) {
+  // Shares its saved phase with the classic level, so switching styles keeps your place.
+  const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'done'>(1, 'intro')
+  const [open, setOpen] = useState(false)
+  const [note, observe] = useObservation()
+  const solved = phase === 'done'
+
+  return (
+    <div className="relative h-full">
+      <ClayRoom room="l1-room" label="Santa's workshop" bg="#a8693f">
+        {/* Objects are baked into the room render; these layers make them clickable in place. */}
+        <ClayLayer label="Desk lamp" name="l1-lamp" box={L.lamp} onClick={() => observe('His desk lamp is still on.')} />
+        <ClayLayer
+          label="Torn ticket"
+          name={solved ? 'l1-ticket-whole' : 'l1-ticket-torn'}
+          box={solved ? L.ticketWhole : L.ticketTorn}
+          onClick={() => setOpen(true)}
+        />
+        <ClayLayer label="Mug of cocoa" name="l1-mug" box={L.mug} onClick={() => observe("Santa's cocoa. It's still warm.")} />
+        <ClayLayer label="Presents" name="l1-gifts" box={L.gifts} onClick={() => observe('Presents for the big night.')} />
+        <ClayLayer label="Christmas tree" name="l1-tree" box={L.tree} onClick={() => observe('The tree lights are still twinkling.')} />
+        <ClayPip mood={solved ? 'excited' : 'worried'} x={190} y={834} h={400} />
+      </ClayRoom>
+      {note}
+      {phase === 'intro' && <DialogueBox lines={D.l1Intro} onDone={() => setPhase('explore')} />}
+      {solved && !open && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      <InspectionModal open={open} onClose={() => setOpen(false)} title="A torn ticket" size="xl" done={solved}>
+        {solved ? (
+          <div className="mx-auto max-w-[600px]">
+            <svg viewBox="0 0 600 260" className="w-full drop-shadow-lg">
+              <TicketArt />
+            </svg>
+          </div>
+        ) : (
+          <TicketPuzzle onSolved={() => setPhase('done')} />
+        )}
+      </InspectionModal>
+    </div>
+  )
+}

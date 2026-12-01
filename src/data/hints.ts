@@ -1,0 +1,107 @@
+import type { Line } from '../components/DialogueBox'
+
+// Pip's help for each stage, shown by the hint button. Hints are gentle nudges: they never name
+// the clue's exact spot, the method step by step, or an answer.
+// Keyed by level, then by the level's saved phase; `default` covers any phase not listed.
+// A phase mapped to null has no hint (the story is playing out on its own).
+type StageHints = { default: Line[] } & Record<string, Line[] | null>
+
+const solved: Line[] = [{ who: 'pip', text: 'We’ve learned all we can here. Onward!', mood: 'excited', pose: 'cheer' }]
+
+export const HINTS: Record<number, StageHints> = {
+  1: {
+    default: [
+      { who: 'pip', text: 'Santa always keeps his travel plans close at hand.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Some things only make sense once they’re in one piece.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  2: {
+    default: [
+      { who: 'pip', text: 'Santa never came to collect what was waiting for him.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Those numbers look like they belong on a map.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  3: {
+    default: [
+      { who: 'pip', text: 'That signal keeps repeating. Someone wants to be heard.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Long and short… I’ve seen old sailors talk in Morse code.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  4: {
+    default: [
+      { who: 'pip', text: 'People keep reminders of home where they work.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Maybe we can find where he’s from. Look at the background of the photo.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  5: {
+    default: [
+      { who: 'pip', text: 'Nicholas wanted only the right person to read this.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'It’s a Caesar cipher: each letter was moved three steps along the alphabet.', mood: 'thinking' },
+      { who: 'pip', text: 'Move every letter three steps back to read it. D becomes A.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  6: {
+    default: [
+      { who: 'pip', text: 'Cameras remember what people forget.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  7: {
+    default: [
+      { who: 'pip', text: 'Every truck carries its name somewhere.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Details like that could be looked up.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  8: {
+    default: [
+      {
+        who: 'pip',
+        text: 'People often pick a number they’ll never forget. I always use my birthday for passwords!',
+        mood: 'thinking',
+        pose: 'think',
+      },
+      { who: 'pip', text: 'The smallest things in a room can hold big secrets.', mood: 'thinking' },
+    ],
+    unlocked: [{ who: 'pip', text: 'The way is open…', mood: 'excited' }],
+    lockdown: [{ who: 'pip', text: 'This place must have a way to keep people in.', mood: 'determined', pose: 'think' }],
+    freeing: null,
+    rescue: null,
+    caught: null,
+  },
+}
+
+// 3D version: footage and truck lookup share the security room (Level 7); the factory ends at its camera.
+const CLAY_HINTS: Record<number, StageHints> = {
+  6: {
+    default: [
+      { who: 'pip', text: 'Someone has been here recently. Look around.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Cameras remember what people forget.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+  7: {
+    default: [
+      { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
+    ],
+    explore: [
+      { who: 'pip', text: 'The big screen shows the truck now. Every truck carries its name somewhere.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Details like that could be looked up on the computer.', mood: 'thinking' },
+    ],
+    done: solved,
+  },
+}
+
+export function hintFor(level: number, phase: string | undefined): Line[] | null {
+  const stage = CLAY_HINTS[level] || HINTS[level]
+  if (!stage) return null
+  if (phase && phase in stage) return stage[phase]
+  return stage.default
+}
