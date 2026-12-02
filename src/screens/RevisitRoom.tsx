@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { SoundButtons } from '../components/AudioManager'
 import { useState } from 'react'
 import { ClayFigure, ClayImage, ClayLayer, ClayRoom, SoftShadow } from '../components/ClayScene'
-import { LogoCounter, MugLogo, SweaterLogo, type LogoId } from '../components/CatalystEggs'
+import { LogoCounter, MugLogo, SweaterLogo } from '../components/CatalystEggs'
 import { InspectionModal } from '../components/InspectionModal'
 import { CatalystSlateBrowser } from '../puzzles/LogisticsPuzzle'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
@@ -17,9 +17,6 @@ import { useProgress } from '../state/progress'
  * can look around for its hidden golden bell. Reached from the progress lights or a level's back
  * button; the arrows step between solved rooms.
  */
-/** The Catalyst logo hidden in each room, if any. */
-const ROOM_LOGO: Record<number, LogoId> = { 3: 'mug', 5: 'shirt', 7: 'slate' }
-
 export default function RevisitRoom({
   level,
   last,
@@ -37,22 +34,8 @@ export default function RevisitRoom({
   const { progress } = useProgress()
   const [browser, setBrowser] = useState(false)
   const cfg = ROOMS[level]
-  // What is hidden in this room (a golden bell, a Catalyst logo) and what is still left to find.
-  const logoId = ROOM_LOGO[level]
-  const bellLeft = !!cfg.bell && !(progress.eggs ?? []).includes(cfg.bell.id)
-  const logoLeft = !!logoId && !(progress.logos ?? []).includes(logoId)
-  const note =
-    !cfg.bell && !logoId
-      ? 'Nothing is hidden in this room. Try another one!'
-      : !bellLeft && !logoLeft
-        ? 'You’ve found everything hidden in this room.'
-        : bellLeft && logoLeft
-          ? 'Free roam: a golden bell and a Catalyst logo are hidden in this room.'
-          : bellLeft
-            ? 'Free roam: a golden bell is still hidden in this room.'
-            : level === 7
-              ? 'Free roam: a Catalyst logo is hidden here. Maybe check the computer?'
-              : 'Free roam: a Catalyst logo is still hidden in this room.'
+  // A general hint only: it never says what (if anything) is hidden in this particular room.
+  const note = 'Free roam: navigate using the arrows above to find the hidden easter eggs.'
   return (
     <div className="relative h-full bg-navy-deep">
       <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5">

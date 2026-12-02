@@ -71,7 +71,7 @@ export const HINTS: Record<number, StageHints> = {
     ],
     unlocked: [{ who: 'pip', text: 'The way is open…', mood: 'excited' }],
     lockdown: [{ who: 'pip', text: 'This place must have a way to keep people in.', mood: 'determined', pose: 'think' }],
-    freeing: null,
+    freeing: [{ who: 'pip', text: 'Click the ropes to untie Santa and Nicholas!', mood: 'determined', pose: 'point' }],
     rescue: null,
     caught: null,
   },

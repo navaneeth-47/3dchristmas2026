@@ -956,3 +956,15 @@ button {
     inset 0 0 0 1px rgb(255 255 255 / 0.2),
     0 8px 20px -10px rgb(0 0 0 / 0.5);
 }
+/* Level 8: a soft pulse on the ropes, so it's clear where to click to untie them. */
+.rope-glow {
+  opacity: 0.12;
+  filter: blur(16px);
+  pointer-events: none;
+  animation: rope-glow 1.3s ease-in-out infinite;
+}
+@keyframes rope-glow {
+  50% {
+    opacity: 0.42;
+  }
+}

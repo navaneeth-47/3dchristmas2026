@@ -87,6 +87,10 @@ export const D = {
     { who: 'pip', text: "Let's go. Santa might be there.", mood: 'determined', pose: 'hips' },
   ],
 
+  l8Freeing: [
+    { who: 'pip', text: 'Santa! Nicholas! You’re tied up!', mood: 'worried' },
+    { who: 'pip', text: 'Hold still, I’ll untie the ropes!', mood: 'determined', pose: 'point' },
+  ],
   l8Intro: [{ who: 'pip', text: 'Santa might be inside! We need to get this door open.', mood: 'determined', pose: 'point' }],
   // 3D version: no lockdown, the police Pip called arrive and arrest the thieves.
   l8ClayRescue: [
