@@ -10,7 +10,15 @@ import { useProgress } from '../state/progress'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
-export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => void; onPlayAgain: () => void }) {
+export default function FinalScreen({
+  onStory,
+  onPlayAgain,
+  onRevisit,
+}: {
+  onStory: () => void
+  onPlayAgain: () => void
+  onRevisit?: (level: number) => void
+}) {
   const { progress } = useProgress()
   const bells = (progress.eggs ?? []).length
   const unlocked = bells >= BELL_TOTAL
@@ -30,7 +38,7 @@ export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => v
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[10vh] text-center text-white">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <ProgressLights level={9} />
+          <ProgressLights level={9} onPick={unlocked ? undefined : onRevisit} />
         </motion.div>
         <motion.h1
           initial={{ opacity: 0, scale: 0.8 }}
@@ -110,7 +118,7 @@ export default function FinalScreen({ onStory, onPlayAgain }: { onStory: () => v
                 exit={{ opacity: 0 }}
                 className="frost-pill rounded-full px-4 py-1.5 text-sm font-semibold text-white"
               >
-                Find all {BELL_TOTAL} hidden golden bells to unlock this secret gift.
+                Find all {BELL_TOTAL} hidden golden bells to unlock this secret gift. Tap a light at the top to revisit a room.
               </motion.p>
             )}
           </AnimatePresence>

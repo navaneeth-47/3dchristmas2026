@@ -895,3 +895,14 @@ button {
     animation: none;
   }
 }
+
+/* Progress lights of solved levels can be clicked to revisit the room. */
+.bulb-pick {
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.bulb-pick:hover,
+.bulb-pick:focus-visible {
+  filter: brightness(1.25) drop-shadow(0 0 4px rgb(255 240 200 / 0.9));
+  outline: none;
+}

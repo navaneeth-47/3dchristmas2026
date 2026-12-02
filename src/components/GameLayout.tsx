@@ -63,7 +63,18 @@ function SkipAnswer({ level }: { level: number }) {
 const BULBS = ['#EA4335', '#F9C846', '#8BCDF2', '#18865B', '#EA4335', '#F9C846', '#8BCDF2', '#18865B']
 
 /** Eight Christmas lights: one lights up for each solved level. */
-export function ProgressLights({ level, solved = false, flare = false }: { level: number; solved?: boolean; flare?: boolean }) {
+export function ProgressLights({
+  level,
+  solved = false,
+  flare = false,
+  onPick,
+}: {
+  level: number
+  solved?: boolean
+  flare?: boolean
+  /** When given, the lights of completed levels become buttons that revisit that room. */
+  onPick?: (level: number) => void
+}) {
   const { progress } = useProgress()
   return (
     <svg viewBox="0 0 184 30" className="h-6 w-auto sm:h-7" role="img" aria-label={`${progress.completed.length} of 8 clues solved`}>
@@ -76,8 +87,28 @@ export function ProgressLights({ level, solved = false, flare = false }: { level
         const lit = progress.completed.includes(i + 1) || (isCurrent && solved)
         const flaring = isCurrent && flare
         const current = isCurrent && !lit
+        const pickable = !!onPick && progress.completed.includes(i + 1) && !isCurrent
         return (
-          <g key={i}>
+          <g
+            key={i}
+            className={pickable ? 'bulb-pick' : undefined}
+            role={pickable ? 'button' : undefined}
+            tabIndex={pickable ? 0 : undefined}
+            aria-label={pickable ? `Revisit ${levelMeta(i + 1).title}` : undefined}
+            onClick={pickable ? () => onPick(i + 1) : undefined}
+            onKeyDown={
+              pickable
+                ? (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onPick(i + 1)
+                    }
+                  }
+                : undefined
+            }
+          >
+            {pickable && <title>{`Revisit: ${levelMeta(i + 1).title}`}</title>}
+            {pickable && <rect x={x - 11} y={0} width={22} height={30} fill="transparent" />}
             <rect x={x - 2.5} y={y - 2} width={5} height={5} rx={1} fill="#3A4A3E" />
             <ellipse
               cx={x}
@@ -98,12 +129,24 @@ export function ProgressLights({ level, solved = false, flare = false }: { level
   )
 }
 
-export function GameLayout({ level, onHome, children }: { level: number; onHome: () => void; children: ReactNode }) {
+export function GameLayout({
+  level,
+  onHome,
+  onRevisit,
+  children,
+}: {
+  level: number
+  onHome: () => void
+  onRevisit?: (level: number) => void
+  children: ReactNode
+}) {
   const meta = levelMeta(level)
   const { progress } = useProgress()
   const phase = progress.levelPhase[level]
   const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
   const flare = useFlare()
+  // Once a level is solved and the game has moved on, a back button revisits the room before this one.
+  const prevSolved = !!onRevisit && level > 1 && progress.completed.includes(level - 1)
   return (
     <div className="relative h-full bg-navy-deep">
       {/* No bar: only the controls float over the scene, each on frosted glass. Clicks between them reach the room. */}
@@ -123,6 +166,19 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
               />
             </svg>
           </button>
+          {prevSolved && (
+            <button
+              type="button"
+              className="icon-btn icon-btn-glass"
+              aria-label={`Back to the previous room: ${levelMeta(level - 1).title}`}
+              title={`Back to ${levelMeta(level - 1).title}`}
+              onClick={() => onRevisit(level - 1)}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+                <path d="M12.5 4 L6.5 10 L12.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
               {meta.title}
@@ -130,7 +186,7 @@ export function GameLayout({ level, onHome, children }: { level: number; onHome:
           </div>
         </div>
         <div className="frost-pill pointer-events-auto hidden rounded-full px-3 py-1.5 sm:block">
-          <ProgressLights level={level} solved={solved} flare={flare} />
+          <ProgressLights level={level} solved={solved} flare={flare} onPick={onRevisit} />
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}

@@ -1,6 +1,7 @@
 import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
+import { ROOMS } from '../../data/rooms'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { useLevelPhase } from '../../state/progress'
@@ -32,7 +33,7 @@ export default function Level6Clay({ onComplete }: LevelProps) {
         />
         <ClayLayer label="Conveyor belt" name="l6-conveyor" box={L.conveyor} onClick={() => observe('The belt stopped halfway through a job.')} />
         {/* hidden golden bell: behind the last box on the conveyor belt */}
-        <HiddenBell id="l6" x={730} y={420} size={26} dim={0.6} tint="#2a3566" tintStrength={0.42} cover={{ name: 'l6-conveyor', box: L.conveyor }} />
+        <HiddenBell {...ROOMS[6].bell!} />
         <ClayLayer label="Loading bay door" name="l6-door" box={L.door} onClick={() => observe('Fresh tyre tracks lead in from the snow.')} />
         <ClayLayer label="Crates" name="l6-crates" box={L.crates} onClick={() => observe('Wrapped presents with children’s names on them.')} />
         <ClayLayer

@@ -32,6 +32,7 @@ const ClayTransition = lazy(() => import('./components/ClayTransition'))
 const FinalScreen = lazy(() => import('./screens/FinalScreen'))
 const Storybook = lazy(() => import('./components/Storybook'))
 const Credits = lazy(() => import('./screens/Credits'))
+const RevisitRoom = lazy(() => import('./screens/RevisitRoom'))
 
 type Screen =
   | { name: 'menu' }
@@ -41,6 +42,7 @@ type Screen =
   | { name: 'final' }
   | { name: 'story' }
   | { name: 'credits' }
+  | { name: 'revisit'; level: number; back: 'level' | 'final' }
 
 function Loading() {
   return (
@@ -120,7 +122,11 @@ function Game() {
           />
         )}
         {(screen.name === 'level' || screen.name === 'transition') && (
-          <GameLayout level={level} onHome={() => setScreen({ name: 'menu' })}>
+          <GameLayout
+            level={level}
+            onHome={() => setScreen({ name: 'menu' })}
+            onRevisit={(l) => setScreen({ name: 'revisit', level: l, back: 'level' })}
+          >
             <Suspense fallback={<Loading />}>
               {/* key: a fresh component per level so no state leaks between levels */}
               <CurrentLevel key={level} onComplete={finishLevel} />
@@ -144,6 +150,7 @@ function Game() {
         )}
         {screen.name === 'final' && (
           <FinalScreen
+            onRevisit={(l) => setScreen({ name: 'revisit', level: l, back: 'final' })}
             onStory={() => setScreen({ name: 'story' })}
             onPlayAgain={() => {
               resetGame()
@@ -153,6 +160,16 @@ function Game() {
         )}
         {screen.name === 'story' && <Storybook onBack={() => setScreen({ name: 'final' })} />}
         {screen.name === 'credits' && <Credits onBack={() => setScreen({ name: 'menu' })} />}
+        {screen.name === 'revisit' && (
+          <RevisitRoom
+            level={screen.level}
+            // the latest room that can be revisited: every room after the game, otherwise the one before the current level
+            last={screen.back === 'final' ? 8 : level - 1}
+            backLabel={screen.back === 'final' ? 'Back to the ending' : 'Back to the game'}
+            onGo={(l) => setScreen({ ...screen, level: l })}
+            onBack={() => setScreen(screen.back === 'final' ? { name: 'final' } : { name: 'level' })}
+          />
+        )}
       </Suspense>
     </div>
   )

@@ -4,6 +4,7 @@ import { CatalystMarkColor } from '../../components/Catalyst'
 import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
+import { ROOMS } from '../../data/rooms'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
@@ -69,7 +70,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         />
         <ClayLayer label="Server rack" name="l3-server" box={L.server} onClick={() => observe('The servers are humming quietly.')} />
         {/* hidden golden bell: in the dark corner behind the server rack */}
-        <HiddenBell id="l3" x={1426} y={594} size={28} dim={0.7} tint="#24335e" tintStrength={0.4} cover={{ name: 'l3-server', box: L.server }} />
+        <HiddenBell {...ROOMS[3].bell!} />
         <ClayLayer label="Clipboard" name="l3-clipboard" box={L.clipboard} onClick={() => observe('Notes about missing deliveries.')} />
         {/* A Catalyst print on the coffee mug by the computer. Multiply lets the mug's own clay shading show through. */}
         <CatalystMarkColor

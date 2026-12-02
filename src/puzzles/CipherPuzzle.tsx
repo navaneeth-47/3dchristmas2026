@@ -6,7 +6,7 @@ import { AnswerForm, normalize } from '../components/PuzzleContainer'
 export const ENCODED = 'WRB IDFWRUB'
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
-/** Optional tool: the lower row of letters can be slid left or right against the top row. */
+/** Optional tool: the top row of letters can be slid left or right against the fixed bottom row. */
 function AlphabetStrip() {
   const [shift, setShift] = useState(0)
   const move = (d: number) => {
@@ -18,29 +18,29 @@ function AlphabetStrip() {
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="font-display text-sm font-semibold tracking-wide text-navy/70 uppercase">Alphabet strip</span>
         <div className="flex items-center gap-2">
-          <button type="button" className="icon-btn !h-9 !w-9" aria-label="Slide lower row left" onClick={() => move(1)}>
+          <button type="button" className="icon-btn !h-9 !w-9" aria-label="Slide top row left" onClick={() => move(1)}>
             ◀
           </button>
-          <button type="button" className="icon-btn !h-9 !w-9" aria-label="Slide lower row right" onClick={() => move(-1)}>
+          <button type="button" className="icon-btn !h-9 !w-9" aria-label="Slide top row right" onClick={() => move(-1)}>
             ▶
           </button>
         </div>
       </div>
       <div className="overflow-x-auto no-scrollbar">
         <div className="grid min-w-[540px] grid-cols-[repeat(26,minmax(0,1fr))] gap-[2px] font-type text-base sm:text-lg">
-          {[...ALPHABET].map((ch) => (
-            <div key={`t${ch}`} className="rounded-t-md bg-white py-1 text-center text-navy">
-              {ch}
-            </div>
-          ))}
           {[...ALPHABET].map((_, i) => {
             const ch = ALPHABET[(i + shift) % 26]
             return (
-              <motion.div key={`b${i}`} layout className="rounded-b-md bg-navy py-1 text-center text-gold">
+              <motion.div key={`t${i}`} layout className="rounded-t-md bg-white py-1 text-center text-navy">
                 {ch}
               </motion.div>
             )
           })}
+          {[...ALPHABET].map((ch) => (
+            <div key={`b${ch}`} className="rounded-b-md bg-navy py-1 text-center text-gold">
+              {ch}
+            </div>
+          ))}
         </div>
       </div>
       <p className="mt-2 text-center text-sm text-navy/50">Hint: it’s a Caesar cipher. Every letter is shifted the same number of places.</p>
