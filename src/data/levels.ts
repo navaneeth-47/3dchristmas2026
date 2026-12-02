@@ -55,3 +55,16 @@ export const LEVELS: LevelMeta[] = [
 ]
 
 export const levelMeta = (id: number) => LEVELS[id - 1]
+
+/** Levels that have an alternate puzzle (Flow 2). */
+export const ALT_LEVELS = [1, 2, 3, 5]
+
+/** Titles for levels playing their alternate puzzle (Flow 2), where the original title wouldn't fit. */
+const ALT_TITLES: Record<number, string> = {
+  1: "Santa's Luggage Tag",
+  2: 'The Letter With No Address',
+}
+
+export function levelTitle(level: number, alt: boolean) {
+  return (alt && ALT_TITLES[level]) || levelMeta(level).title
+}

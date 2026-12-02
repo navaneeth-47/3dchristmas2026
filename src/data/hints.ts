@@ -99,8 +99,44 @@ const CLAY_HINTS: Record<number, StageHints> = {
   },
 }
 
-export function hintFor(level: number, phase: string | undefined): Line[] | null {
-  const stage = CLAY_HINTS[level] || HINTS[level]
+// Alternate puzzles (Flow 2).
+const ALT_HINTS: Record<number, StageHints> = {
+  1: {
+    default: [
+      { who: 'pip', text: 'Santa always keeps his travel plans close at hand.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'The tag got smudged, but some of it survived. Maybe something on the wall can fill in the rest.', mood: 'thinking' },
+      { who: 'pip', text: 'More than one train fits the code. Check the departure time too.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  2: {
+    default: [
+      { who: 'pip', text: 'No address… but a stamp and a postmark show where a letter was posted.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Try Google Lens on the stamp, or search the number on the postmark.', mood: 'thinking' },
+      { who: 'pip', text: 'That number looks like a postcode. Search it with the country on the stamp.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  3: {
+    default: [
+      { who: 'pip', text: 'The radio caught a message, but it came through in pieces. Listen to each one.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Three words. Which order sounds like a place to meet?', mood: 'thinking' },
+      { who: 'pip', text: 'Once the message plays clearly, type exactly what the voice says.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  5: {
+    default: [
+      { who: 'pip', text: 'Nicholas wanted only the right person to read this.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'One word fits all three gaps in each row.', mood: 'thinking' },
+      { who: 'pip', text: 'The first row: something you play with.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+}
+
+export function hintFor(level: number, phase: string | undefined, alt = false): Line[] | null {
+  const stage = (alt && ALT_HINTS[level]) || CLAY_HINTS[level] || HINTS[level]
   if (!stage) return null
   if (phase && phase in stage) return stage[phase]
   return stage.default

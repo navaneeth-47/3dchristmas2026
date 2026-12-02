@@ -25,9 +25,22 @@ export const D = {
   ],
   l2Done: [{ who: 'pip', text: "A research laboratory? Let's check it out.", mood: 'thinking', pose: 'think' }],
 
+  // Alternate puzzles (Flow 2)
+  l2AltIntro: [
+    { who: 'pip', text: "We're looking for Santa. Have you seen him?", mood: 'worried', pose: 'wave' },
+    { who: 'postmaster', text: 'Not today. But our postman has a letter for him.', mood: 'neutral' },
+    { who: 'postman', text: "It's for Santa, but there's no address on it. Only a stamp!", mood: 'worried' },
+    { who: 'pip', text: 'Can we take a look?', mood: 'happy', pose: 'point' },
+  ],
+  l2AltDone: [
+    { who: 'pip', text: "Ny-Ålesund, way up in Svalbard! There's an Arctic research laboratory there.", mood: 'excited', pose: 'cheer' },
+    { who: 'pip', text: "Let's check it out.", mood: 'determined', pose: 'point' },
+  ],
+  l3AltSignal: [{ who: 'pip', text: 'Wait. Is that the radio crackling?', mood: 'surprised', pose: 'point' }],
+
   l3Intro: [{ who: 'pip', text: "There's nobody here.", mood: 'worried' }],
   l3Signal: [{ who: 'pip', text: "Wait. What's that signal?", mood: 'surprised', pose: 'point' }],
-  l3Done: [{ who: 'pip', text: "Meet by the lake? There's a monitoring station nearby. Let's go.", mood: 'excited', pose: 'point' }],
+  l3Done: [{ who: 'pip', text: "Meet by lake? There's a monitoring station near the lake. Let's go!", mood: 'excited', pose: 'point' }],
 
   l4Photo: [
     { who: 'pip', text: 'Look, a family photo. This must be one of the researchers.', mood: 'surprised', pose: 'point' },

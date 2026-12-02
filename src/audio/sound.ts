@@ -276,3 +276,110 @@ export function setMusicWanted(value: boolean) {
   musicWanted = value
   if (!value) stopMusic()
 }
+
+// ---------------------------------------------------------------------------------------------
+// Old-radio playback for the lab radio (alternate Level 3): short recorded words played through a
+// tinny speaker filter, with hiss, crackle and signal dropouts, or nearly clean once tuned in.
+
+const radioBuffers = new Map<string, Promise<AudioBuffer>>()
+let radioNodes: AudioScheduledSourceNode[] = []
+
+function loadRadio(url: string) {
+  const ac = audio()
+  if (!ac) return Promise.reject(new Error('no audio'))
+  let p = radioBuffers.get(url)
+  if (!p) {
+    p = fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((b) => ac.decodeAudioData(b))
+    radioBuffers.set(url, p)
+  }
+  return p
+}
+
+export function stopRadio() {
+  for (const n of radioNodes) {
+    try {
+      n.stop()
+    } catch {
+      /* already stopped */
+    }
+  }
+  radioNodes = []
+}
+
+/** Plays the clips one after another. Returns the total length in seconds. */
+export async function playRadio(urls: string[], { clean = false, gap = 0.35 } = {}): Promise<number> {
+  const ac = audio()
+  if (!ac || !master) return 0
+  stopRadio()
+  const buffers = await Promise.all(urls.map(loadRadio))
+  const t0 = ac.currentTime + 0.08
+  const total = buffers.reduce((s, b) => s + b.duration, 0) + gap * (buffers.length - 1) + 0.5
+
+  // speaker: band-limited and a little overdriven
+  const hp = ac.createBiquadFilter()
+  hp.type = 'highpass'
+  hp.frequency.value = clean ? 280 : 520
+  const lp = ac.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = clean ? 3800 : 2600
+  const drive = ac.createWaveShaper()
+  const k = clean ? 2 : 14
+  const curve = new Float32Array(1024)
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1
+    curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x))
+  }
+  drive.curve = curve
+  const voice = ac.createGain()
+  voice.gain.value = clean ? 1.1 : 0.95
+  hp.connect(lp).connect(drive).connect(voice).connect(master)
+
+  // signal fading in and out (only while garbled)
+  if (!clean) {
+    for (let t = t0; t < t0 + total; t += 0.07) {
+      const dip = Math.random() < 0.12 ? 0.15 : 0.75 + Math.random() * 0.35
+      voice.gain.setValueAtTime(dip, t)
+    }
+  }
+
+  let t = t0
+  for (const b of buffers) {
+    const src = ac.createBufferSource()
+    src.buffer = b
+    src.connect(hp)
+    src.start(t)
+    radioNodes.push(src)
+    t += b.duration + gap
+  }
+
+  // hiss bed plus random crackles
+  const len = Math.ceil(ac.sampleRate * total)
+  const buf = ac.createBuffer(1, len, ac.sampleRate)
+  const d = buf.getChannelData(0)
+  const hiss = clean ? 0.025 : 0.09
+  for (let i = 0; i < len; i++) {
+    d[i] = (Math.random() * 2 - 1) * hiss
+    if (!clean && Math.random() < 0.0009) {
+      const pop = 0.5 + Math.random() * 0.5
+      for (let j = 0; j < 90 && i + j < len; j++) d[i + j] += (Math.random() * 2 - 1) * pop * (1 - j / 90)
+    }
+  }
+  const ns = ac.createBufferSource()
+  ns.buffer = buf
+  const nf = ac.createBiquadFilter()
+  nf.type = 'bandpass'
+  nf.frequency.value = 2400
+  nf.Q.value = 0.6
+  const ng = ac.createGain()
+  ng.gain.setValueAtTime(0, t0 - 0.05)
+  ng.gain.linearRampToValueAtTime(1, t0 + 0.05)
+  ng.gain.setValueAtTime(1, t0 + total - 0.25)
+  ng.gain.linearRampToValueAtTime(0, t0 + total)
+  ns.connect(nf).connect(ng).connect(master)
+  ns.start(t0 - 0.05)
+  ns.stop(t0 + total + 0.05)
+  radioNodes.push(ns)
+  return total
+}

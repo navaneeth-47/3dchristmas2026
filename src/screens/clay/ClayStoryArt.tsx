@@ -33,10 +33,10 @@ export const CLAY_STORY_ART: ComponentType[] = [
       <Fig name="nicholas-wave" x={300} y={690} h={430} aspect={N} />
     </Page>
   ),
-  // 2 — Santa sends the Morse warning from the lab.
+  // 2 — Nicholas sends Santa his secret message from the lab.
   () => (
     <Page bg="l3-room">
-      <Fig name="santa-cheer" x={340} y={690} h={420} aspect={S} />
+      <Fig name="nicholas-wave" x={340} y={690} h={430} aspect={N} />
     </Page>
   ),
   // 3 — Santa and Nicholas meet by the frozen lake.

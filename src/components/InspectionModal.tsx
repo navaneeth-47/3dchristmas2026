@@ -14,6 +14,7 @@ export function InspectionModal({
   tone = 'light',
   size = 'lg',
   done = false,
+  panelClassName = '',
 }: {
   open: boolean
   onClose: () => void
@@ -22,6 +23,8 @@ export function InspectionModal({
   tone?: 'light' | 'dark'
   size?: 'md' | 'lg' | 'xl'
   done?: boolean
+  /** Extra classes for the panel (e.g. a different background). */
+  panelClassName?: string
 }) {
   useEffect(() => {
     if (!open) return
@@ -50,7 +53,7 @@ export function InspectionModal({
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 10, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            className={`modal-panel modal-${tone} relative my-auto w-full ${width} rounded-[1.75rem] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-6 ${
+            className={`modal-panel modal-${tone} ${panelClassName} relative my-auto w-full ${width} rounded-[1.75rem] p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-6 ${
               tone === 'dark'
                 ? 'bg-gradient-to-b from-[#16213a] to-[#101828] text-white ring-1 ring-white/10'
                 : 'bg-gradient-to-b from-white to-snow text-navy ring-1 ring-navy/10'

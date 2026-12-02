@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
-import { levelMeta } from '../data/levels'
+import { ALT_LEVELS, levelTitle } from '../data/levels'
 import { useFlare } from '../state/celebrate'
 import { useProgress } from '../state/progress'
 import { SoundButtons } from './AudioManager'
 import { BellCounter } from './HiddenBell'
+import { LogoCounter } from './CatalystEggs'
 import { HintButton } from './HintButton'
+import { LeaderboardButton } from './Leaderboard'
 
 // Testing aid: on while developing, or on the live site when the URL has ?test.
 const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
@@ -20,6 +22,7 @@ function LevelJump({ level }: { level: number }) {
   const go = (to: number) =>
     update((p) => ({
       ...p,
+      timed: false, // testing shortcuts take the run off the leaderboard
       currentLevel: to,
       completed: Array.from({ length: to - 1 }, (_, i) => i + 1),
       // Start the target level fresh, from its first step.
@@ -38,9 +41,33 @@ function LevelJump({ level }: { level: number }) {
   )
 }
 
+/** Testing button: switches this level between its original and alternate puzzle, from the start. */
+function AltToggle({ level }: { level: number }) {
+  const { progress, update } = useProgress()
+  const on = (progress.alt ?? []).includes(level)
+  return (
+    <button
+      type="button"
+      className={`btn btn-sm !px-3 !py-1.5 !text-[0.7rem] !text-white ${on ? '!bg-gold/70' : '!bg-white/15'}`}
+      title="Testing: switch between the original and the alternate puzzle"
+      onClick={() =>
+        update((p) => ({
+          ...p,
+          timed: false, // testing shortcuts take the run off the leaderboard
+          alt: on ? (p.alt ?? []).filter((l) => l !== level) : [...(p.alt ?? []), level],
+          // restart the level from its first step
+          levelPhase: Object.fromEntries(Object.entries(p.levelPhase).filter(([k]) => Number(k) !== level)),
+        }))
+      }
+    >
+      {on ? 'Original puzzle' : 'Alternate puzzle'}
+    </button>
+  )
+}
+
 /** Testing button: marks the current level's puzzle as solved so every screen can be checked quickly. */
 function SkipAnswer({ level }: { level: number }) {
-  const { progress, setPhase } = useProgress()
+  const { progress, setPhase, update } = useProgress()
   const phase = progress.levelPhase[level]
   // 3D Level 7 has two puzzles: the first press sorts the footage, the second finds the truck.
   const twoStep = level === 7
@@ -53,7 +80,10 @@ function SkipAnswer({ level }: { level: number }) {
       className="btn btn-sm !bg-white/15 !px-3 !py-1.5 !text-[0.7rem] !text-white disabled:opacity-40"
       disabled={solved}
       title="Testing: solve this level's puzzle"
-      onClick={() => setPhase(level, target)}
+      onClick={() => {
+        update((p) => ({ ...p, timed: false })) // testing shortcuts take the run off the leaderboard
+        setPhase(level, target)
+      }}
     >
       Skip answer
     </button>
@@ -76,6 +106,7 @@ export function ProgressLights({
   onPick?: (level: number) => void
 }) {
   const { progress } = useProgress()
+  const alt = progress.alt ?? []
   return (
     <svg viewBox="0 0 184 30" className="h-6 w-auto sm:h-7" role="img" aria-label={`${progress.completed.length} of 8 clues solved`}>
       <path d="M2 6 Q46 18 92 6 Q138 18 182 6" fill="none" stroke="#2B3A2E" strokeWidth="2" />
@@ -94,7 +125,7 @@ export function ProgressLights({
             className={pickable ? 'bulb-pick' : undefined}
             role={pickable ? 'button' : undefined}
             tabIndex={pickable ? 0 : undefined}
-            aria-label={pickable ? `Revisit ${levelMeta(i + 1).title}` : undefined}
+            aria-label={pickable ? `Revisit ${levelTitle(i + 1, alt.includes(i + 1))}` : undefined}
             onClick={pickable ? () => onPick(i + 1) : undefined}
             onKeyDown={
               pickable
@@ -107,7 +138,7 @@ export function ProgressLights({
                 : undefined
             }
           >
-            {pickable && <title>{`Revisit: ${levelMeta(i + 1).title}`}</title>}
+            {pickable && <title>{`Revisit: ${levelTitle(i + 1, alt.includes(i + 1))}`}</title>}
             {pickable && <rect x={x - 11} y={0} width={22} height={30} fill="transparent" />}
             <rect x={x - 2.5} y={y - 2} width={5} height={5} rx={1} fill="#3A4A3E" />
             <ellipse
@@ -140,7 +171,6 @@ export function GameLayout({
   onRevisit?: (level: number) => void
   children: ReactNode
 }) {
-  const meta = levelMeta(level)
   const { progress } = useProgress()
   const phase = progress.levelPhase[level]
   const solved = (AFTER_SOLVED[level] ?? [SOLVED[level]]).includes(phase ?? '')
@@ -170,8 +200,8 @@ export function GameLayout({
             <button
               type="button"
               className="icon-btn icon-btn-glass"
-              aria-label={`Back to the previous room: ${levelMeta(level - 1).title}`}
-              title={`Back to ${levelMeta(level - 1).title}`}
+              aria-label={`Back to the previous room: ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
+              title={`Back to ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
               onClick={() => onRevisit(level - 1)}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
@@ -181,7 +211,7 @@ export function GameLayout({
           )}
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
-              {meta.title}
+              {levelTitle(level, (progress.alt ?? []).includes(level))}
             </div>
           </div>
         </div>
@@ -190,8 +220,11 @@ export function GameLayout({
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           {TEST_MODE && <LevelJump level={level} />}
+          {TEST_MODE && ALT_LEVELS.includes(level) && <AltToggle level={level} />}
           {TEST_MODE && <SkipAnswer level={level} />}
+          <LeaderboardButton />
           <BellCounter />
+          <LogoCounter />
           <SoundButtons dark />
         </div>
       </header>

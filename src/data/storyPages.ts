@@ -16,14 +16,14 @@ export const STORY_PAGES: StoryPage[] = [
     heading: 'The Warning',
     lines: [
       'Nicholas warned Santa about the missing presents, and Santa hurried north to help.',
-      'Santa sent a secret message to the lab in Morse code: MEET BY LAKE.',
-      'He used Morse because he didn’t know who in the lab he could trust.',
+      'From the lab, Nicholas sent Santa a secret message: MEET BY LAKE.',
+      'He kept it short and secret because he didn’t know who in the lab he could trust.',
     ],
   },
   {
     heading: 'The Meeting',
     lines: [
-      'Santa met Nicholas near the frozen lake.',
+      'Santa followed Nicholas’s message to the frozen lake and met him there.',
       'They decided to investigate the toy factory together, and set off for the factory straight away.',
     ],
   },

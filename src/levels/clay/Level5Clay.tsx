@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { playSfx } from '../../audio/sound'
 import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { SweaterLogo } from '../../components/CatalystEggs'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
 import { ROOMS } from '../../data/rooms'
@@ -8,7 +9,8 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { CipherPuzzle, SecretNote } from '../../puzzles/CipherPuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { MissingLinkNote, MissingLinkPuzzle } from '../../puzzles/alt/MissingLinkPuzzle'
+import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay(['l5-room', 'l5-note', 'l5-fireplace', 'l5-bookshelf', 'l5-photos', 'l5-tree', 'pip-worried', 'pip-pointing'])
@@ -26,6 +28,8 @@ export default function Level5Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'intro' | 'note' | 'done'>(5, 'intro')
   const [open, setOpen] = useState(false)
   const [note, observe] = useObservation()
+  // Alternate puzzle: the same note, but a "missing link" word puzzle instead of the cipher.
+  const alt = useAlt(5)
 
   return (
     <div className="relative h-full">
@@ -41,6 +45,8 @@ export default function Level5Clay({ onComplete }: LevelProps) {
         <ClayLayer label="Christmas tree" name="l5-tree" box={L.tree} onClick={() => observe('The tree smells of fresh pine.')} />
         {/* hidden golden bell: among the gold baubles on the tree */}
         <HiddenBell {...ROOMS[5].bell!} />
+        {/* hidden Catalyst logo #2: stitched on Elina's white sweater */}
+        <SweaterLogo />
         <ClayLayer
           label="Folded note"
           name="l5-note"
@@ -57,7 +63,17 @@ export default function Level5Clay({ onComplete }: LevelProps) {
       {phase === 'intro' && <DialogueBox lines={D.l5Intro} onDone={() => setPhase('note')} />}
       {phase === 'done' && !open && <DialogueBox lines={D.l5Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal open={open} onClose={() => setOpen(false)} title="Nicholas's note" size="lg" done={phase === 'done'}>
-        {phase === 'done' ? <SecretNote decoded /> : <CipherPuzzle onSolved={() => setPhase('done')} />}
+        {alt ? (
+          phase === 'done' ? (
+            <MissingLinkNote solved />
+          ) : (
+            <MissingLinkPuzzle onSolved={() => setPhase('done')} />
+          )
+        ) : phase === 'done' ? (
+          <SecretNote decoded />
+        ) : (
+          <CipherPuzzle onSolved={() => setPhase('done')} />
+        )}
       </InspectionModal>
     </div>
   )

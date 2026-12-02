@@ -348,7 +348,8 @@ export function PostcardModal({ open, onClose }: { open: boolean; onClose: () =>
     })
     return () => {
       live = false
-      if (made) URL.revokeObjectURL(made)
+      // let the closing animation finish showing the image before releasing it
+      if (made) { const url = made; setTimeout(() => URL.revokeObjectURL(url), 1500) }
     }
   }, [open, wish])
 
@@ -388,4 +389,17 @@ export function PostcardModal({ open, onClose }: { open: boolean; onClose: () =>
       <p className="mt-2 text-center text-sm text-navy/60">Send it to a friend who deserves a smile this Christmas.</p>
     </InspectionModal>
   )
+}
+
+/** Draws a postcard with a random wish and saves it straight away (no preview). */
+export async function downloadPostcard() {
+  const blob = await drawPostcard(WISHES[Math.floor(Math.random() * WISHES.length)])
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'postcard-from-santa.png'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
 }

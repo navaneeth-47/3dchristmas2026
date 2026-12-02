@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useId, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useState, type MouseEvent, useRef } from 'react'
 import { playSfx } from '../audio/sound'
 import { useProgress } from '../state/progress'
+import { flyToCounter, useCounterLanding } from '../state/fly'
 import { SCENE_SCALE } from './ClayScene'
 import { clayAsset } from './clayAsset'
 
@@ -103,6 +104,7 @@ export function HiddenBell({
   const { progress, update } = useProgress()
   const [taking, setTaking] = useState(false)
   const clip = useId().replace(/:/g, '')
+  const bellRef = useRef<SVGSVGElement>(null)
   const found = (progress.eggs ?? []).includes(id)
   if (found && !taking) return null
   const k = SCENE_SCALE
@@ -114,10 +116,12 @@ export function HiddenBell({
     if (taking || found) return
     setTaking(true)
     playSfx('pop')
+    const r = bellRef.current?.getBoundingClientRect()
+    if (r) flyToCounter('bell', r.left + r.width / 2, r.top + r.height / 2)
     const count = new Set([...(progress.eggs ?? []), id]).size
     update((p) => ({ ...p, eggs: [...new Set([...(p.eggs ?? []), id])] }))
     window.dispatchEvent(new CustomEvent(FOUND, { detail: count }))
-    window.setTimeout(() => setTaking(false), 520)
+    window.setTimeout(() => setTaking(false), 260)
   }
   return (
     <g>
@@ -126,6 +130,7 @@ export function HiddenBell({
         y={by}
         width={s}
         height={s}
+        ref={bellRef}
         viewBox="0 0 100 100"
         overflow="visible"
         role="button"
@@ -170,21 +175,30 @@ export function HiddenBell({
 /** The frosted "bells found" counter shown with the level controls. */
 export function BellCounter() {
   const { progress } = useProgress()
-  const n = (progress.eggs ?? []).length
+  // the number goes up when a flying bell lands here, and the pill pops
+  const { pending, bump } = useCounterLanding('bell')
+  const n = Math.max(0, (progress.eggs ?? []).length - pending)
   return (
-    <div
+    <motion.div
+      key={bump}
+      data-counter="bell"
+      initial={bump ? { scale: 1 } : false}
+      animate={bump ? { scale: [1, 1.28, 0.94, 1], boxShadow: ['0 0 0 0 rgba(255,214,120,0)', '0 0 0 6px rgba(255,214,120,0.45)', '0 0 0 0 rgba(255,214,120,0)'] } : undefined}
+      transition={{ duration: 0.5 }}
       className="frost-pill pointer-events-auto flex items-center gap-1 rounded-full py-1.5 pr-3 pl-2 font-display text-sm font-semibold text-white"
       title="Hidden golden bells found"
       aria-label={`${n} of ${BELL_TOTAL} hidden golden bells found`}
     >
       <BellArt size={22} />
       {n}/{BELL_TOTAL}
-    </div>
+    </motion.div>
   )
 }
 
 /** A short message when a bell is found (and a bigger one for the last bell). */
 export function BellToast() {
+  const { progress } = useProgress()
+  const allLogos = (progress.logos ?? []).length >= 3
   const [msg, setMsg] = useState<{ n: number; id: number } | null>(null)
   useEffect(() => {
     const on = (e: Event) => setMsg({ n: (e as CustomEvent<number>).detail, id: Date.now() })
@@ -210,7 +224,9 @@ export function BellToast() {
             <BellArt size={34} />
             <p className="font-display text-base font-semibold text-navy">
               {msg.n >= BELL_TOTAL
-                ? 'All 5 golden bells found! A secret gift is waiting at the end.'
+                ? allLogos
+                  ? 'All 5 golden bells found! A secret gift is waiting at the end.'
+                  : 'All 5 golden bells found! Find the 3 Catalyst logos too for a secret gift.'
                 : `Golden bell found! ${msg.n} of ${BELL_TOTAL}`}
             </p>
           </motion.div>

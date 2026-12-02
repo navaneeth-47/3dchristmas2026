@@ -90,3 +90,23 @@ export const ROOMS: Record<number, { room: string; label: string; bg: string; de
     },
   },
 }
+
+/** A prop added to a room by its alternate puzzle (Flow 2), in scene units (1600×900). */
+export interface AltProp {
+  name: string
+  label: string
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** Flow 2 props per level: drawn by the level (clickable) and by revisits (scenery only). */
+export const ALT_PROPS: Record<number, AltProp[]> = {
+  1: [
+    { name: 'l1-board', label: 'Departure board', x: 922, y: 104, w: 232, h: 172 },
+    { name: 'l1-tag', label: 'Luggage tag', x: 520, y: 742, w: 84, h: 64 },
+  ],
+  2: [{ name: 'l2-postman', label: 'Elf postman with a letter', x: 971.7, y: 452, w: 180.6, h: 420 }],
+  3: [{ name: 'l3-radio', label: 'Radio', x: 640, y: 380, w: 76, h: 81 }],
+}

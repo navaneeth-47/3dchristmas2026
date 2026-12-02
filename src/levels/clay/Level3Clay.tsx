@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 import { playSfx } from '../../audio/sound'
-import { CatalystMarkColor } from '../../components/Catalyst'
-import { ClayFigure, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { MugLogo } from '../../components/CatalystEggs'
+import { ClayFigure, ClayImage, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { Hotspot } from '../../components/InteractiveScene'
+import { RadioPuzzle } from '../../puzzles/alt/RadioPuzzle'
+import { IdleScreen } from '../../components/IdleScreen'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
-import { ROOMS } from '../../data/rooms'
+import { ALT_PROPS, ROOMS } from '../../data/rooms'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { FrozenLakeMap, MorsePuzzle } from '../../puzzles/MorsePuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay([
+  'l3-radio',
   'l3-room',
   'l3-computer',
-  'l3-computer-off',
   'l3-radar',
   'l3-whiteboard',
   'l3-server',
@@ -25,9 +28,6 @@ preloadClay([
   'pip-worried',
   'pip-pointing',
 ])
-
-// Where the logo sits on the mug's front face, in scene units (the mug is part of the room picture).
-const MUG = { x: 1001.9, y: 440.6, w: 16.3, h: 19 }
 
 const L = {
   computer: { x: 692, y: 310, w: 250, h: 146 },
@@ -44,6 +44,9 @@ export default function Level3Clay({ onComplete }: LevelProps) {
   const [note, observe] = useObservation()
   const [signalDialog, setSignalDialog] = useState(false)
   const signal = phase !== 'intro'
+  // Alternate puzzle: the message comes over the desk radio instead of the computer.
+  const alt = useAlt(3)
+  const RADIO = ALT_PROPS[3][0]
 
   useEffect(() => {
     if (phase !== 'signal') return
@@ -54,13 +57,26 @@ export default function Level3Clay({ onComplete }: LevelProps) {
 
   return (
     <div className="relative h-full">
-      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal ? ['l3-signal'] : []}>
+      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal && !alt ? ['l3-signal'] : []}>
         <ClayLayer
           label="Laboratory computer"
-          name={signal ? 'l3-computer' : 'l3-computer-off'}
+          name="l3-computer"
           box={L.computer}
-          onClick={() => (signal ? setOpen(true) : observe('The screen is dark.'))}
+          onClick={() => (signal && !alt ? setOpen(true) : observe('Just the lab’s monitoring screen. All quiet.'))}
         />
+        {/* No signal on the computer (before it starts, or all level long when the radio has the message):
+            an idle monitoring screen over the Morse dots. */}
+        {(!signal || alt) && <IdleScreen />}
+        {alt && (
+          <Hotspot label="Radio" className="clay-baked" onClick={() => (signal ? setOpen(true) : observe('An old radio. It’s quiet.'))}>
+            {signal && phase !== 'done' && (
+              <circle className="radio-glow" cx={RADIO.x + RADIO.w / 2} cy={RADIO.y + RADIO.h / 2} r={RADIO.w * 0.8} fill="#FFC75A" />
+            )}
+            <g style={{ filter: 'drop-shadow(0 5px 5px rgba(5,10,30,0.45))' }}>
+              <ClayImage name="l3-radio" x={RADIO.x} y={RADIO.y} w={RADIO.w} h={RADIO.h} />
+            </g>
+          </Hotspot>
+        )}
         <ClayLayer label="Weather radar" name="l3-radar" box={L.radar} onClick={() => observe('A weather radar. Snow is on the way.')} />
         <ClayLayer
           label="Whiteboard"
@@ -72,29 +88,8 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         {/* hidden golden bell: in the dark corner behind the server rack */}
         <HiddenBell {...ROOMS[3].bell!} />
         <ClayLayer label="Clipboard" name="l3-clipboard" box={L.clipboard} onClick={() => observe('Notes about missing deliveries.')} />
-        {/* A Catalyst print on the coffee mug by the computer. Multiply lets the mug's own clay shading show through. */}
-        <CatalystMarkColor
-          x={MUG.x}
-          y={MUG.y}
-          width={MUG.w}
-          height={MUG.h}
-          opacity={0.9}
-          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
-        />
-        <text
-          x={MUG.x + MUG.w / 2}
-          y={MUG.y + MUG.h + 5.5}
-          textAnchor="middle"
-          fontFamily="Nunito, sans-serif"
-          fontWeight={900}
-          fontSize={4.9}
-          letterSpacing={0.2}
-          fill="#1F2533"
-          opacity={0.9}
-          style={{ mixBlendMode: 'multiply', pointerEvents: 'none' }}
-        >
-          Catalyst
-        </text>
+        {/* hidden Catalyst logo #1: printed on the coffee mug (clickable, counts towards the 3) */}
+        <MugLogo />
         {/* foreground: a sample cart and storage crates (scenery only) */}
         <ClayFigure name="lab-crates" x={1150} y={880} h={205} aspect={350 / 407} />
         <ClayFigure name="lab-cart" x={1385} y={885} h={290} aspect={503 / 430} />
@@ -102,10 +97,26 @@ export default function Level3Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l3Intro} onDone={() => setPhase('signal')} />}
-      {phase === 'signal' && signalDialog && <DialogueBox lines={D.l3Signal} onDone={() => setPhase('explore')} />}
+      {phase === 'signal' && signalDialog && <DialogueBox lines={alt ? D.l3AltSignal : D.l3Signal} onDone={() => setPhase('explore')} />}
       {phase === 'done' && !open && <DialogueBox lines={D.l3Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={open} onClose={() => setOpen(false)} title="Laboratory computer" tone="dark" size="lg" done={phase === 'done'}>
-        {phase === 'done' ? (
+      <InspectionModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={alt ? 'The lab radio' : 'Laboratory computer'}
+        tone="dark"
+        size={alt ? 'md' : 'lg'}
+        done={phase === 'done'}
+      >
+        {alt ? (
+          phase === 'done' ? (
+            <div className="rounded-2xl bg-evergreen p-5 text-center text-white">
+              <div className="text-xs font-bold tracking-[0.25em] text-white/80 uppercase">Signal clear</div>
+              <div className="font-display text-3xl font-bold tracking-[0.12em]">MEET BY LAKE</div>
+            </div>
+          ) : (
+            <RadioPuzzle onSolved={() => setPhase('done')} />
+          )
+        ) : phase === 'done' ? (
           <div className="overflow-hidden rounded-xl border-4 border-[#2B3442]">
             <FrozenLakeMap reveal />
           </div>

@@ -656,6 +656,10 @@ button {
     0 30px 70px -20px rgb(40 20 8 / 0.7);
   --tw-ring-shadow: 0 0 #0000;
 }
+/* Leaderboard: the light cream of Pip's dialogue panel all the way down (no fade to tan). */
+[data-art='clay'] .modal-panel.modal-light.panel-speech {
+  background: linear-gradient(to bottom, var(--clay-cream), #fdf0db);
+}
 [data-art='clay'] .modal-panel.modal-light h2 {
   color: var(--clay-ink);
 }
@@ -905,4 +909,50 @@ button {
 .bulb-pick:focus-visible {
   filter: brightness(1.25) drop-shadow(0 0 4px rgb(255 240 200 / 0.9));
   outline: none;
+}
+/* Alternate Level 3: the lab radio glows softly while it's crackling. */
+.radio-glow {
+  opacity: 0.25;
+  filter: blur(14px);
+  animation: radio-glow 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes radio-glow {
+  50% {
+    opacity: 0.6;
+  }
+}
+.idle-cursor {
+  animation: idle-cursor 1.1s steps(1) infinite;
+}
+@keyframes idle-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+/* Hidden Catalyst logos: clickable, but no hover glow that would give them away. */
+.catalyst-egg {
+  cursor: pointer;
+  outline: none;
+}
+/* Frosted-glass button (the final screen's Catalyst logos pill, beside the green postcard button).
+   Denser than the in-game frost so it stays solid and readable over the bright village. */
+.btn-glass {
+  color: white;
+  background-color: rgb(22 30 58 / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 16px -6px rgb(10 20 40 / 0.5);
+}
+/* Notes and pills on the final screen: the same dense frost. */
+.frost-solid {
+  background: rgb(22 30 58 / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    0 8px 20px -10px rgb(0 0 0 / 0.5);
 }

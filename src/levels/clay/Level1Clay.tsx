@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { ClayImage, ClayLayer, ClayPip, ClayRoom, preloadClay } from '../../components/ClayScene'
+import { Hotspot } from '../../components/InteractiveScene'
+import { DepartureBoard, LuggageTag, TagPuzzle } from '../../puzzles/alt/DepartureBoard'
 import { DialogueBox } from '../../components/DialogueBox'
 import { HiddenBell } from '../../components/HiddenBell'
-import { ROOMS } from '../../data/rooms'
+import { ALT_PROPS, ROOMS } from '../../data/rooms'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { TicketArt, TicketPuzzle } from '../../puzzles/TicketPuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
-preloadClay(['l1-room', 'l1-lamp', 'l1-ticket-torn', 'l1-ticket-whole', 'l1-mug', 'l1-gifts', 'l1-tree', 'pip-worried', 'pip-happy', 'pip-pointing'])
+preloadClay(['l1-tag', 'l1-board', 'l1-room', 'l1-lamp', 'l1-ticket-torn', 'l1-ticket-whole', 'l1-mug', 'l1-gifts', 'l1-tree', 'pip-worried', 'pip-happy', 'pip-pointing'])
 
 // Where each object sits in the 1536×864 room render (from the outline cut-outs).
 const L = {
@@ -21,6 +23,9 @@ const L = {
   gifts: { x: 1152, y: 610, w: 290, h: 208 },
   tree: { x: 1306, y: 250, w: 230, h: 480 },
 }
+// Alternate puzzle props, in scene units (1600×900): the tag lies on the floor, the board hangs on the wall.
+const [board, tag] = ALT_PROPS[1]
+const ALT = { board, tag }
 
 /**
  * Level 1 in the soft clay 3D style. Same story, phases and puzzle as the classic level;
@@ -32,18 +37,36 @@ export default function Level1Clay({ onComplete }: LevelProps) {
   const [open, setOpen] = useState(false)
   const [note, observe] = useObservation()
   const solved = phase === 'done'
+  // Alternate puzzle: the smudged luggage tag and the departure board.
+  const alt = useAlt(1)
+  const [altOpen, setAltOpen] = useState<'tag' | 'board' | null>(null)
 
   return (
     <div className="relative h-full">
       <ClayRoom room="l1-room" label="Santa's workshop" bg="#a8693f">
         {/* Objects are baked into the room render; these layers make them clickable in place. */}
         <ClayLayer label="Desk lamp" name="l1-lamp" box={L.lamp} onClick={() => observe('His desk lamp is still on.')} />
-        <ClayLayer
-          label="Torn ticket"
-          name={solved ? 'l1-ticket-whole' : 'l1-ticket-torn'}
-          box={solved ? L.ticketWhole : L.ticketTorn}
-          onClick={() => setOpen(true)}
-        />
+        {alt ? (
+          <>
+            <Hotspot label="Departure board" className="clay-baked" onClick={() => setAltOpen('board')}>
+              <g style={{ filter: 'drop-shadow(0 8px 10px rgba(60,30,10,0.35))' }}>
+                <ClayImage name="l1-board" x={ALT.board.x} y={ALT.board.y} w={ALT.board.w} h={ALT.board.h} />
+              </g>
+            </Hotspot>
+            <Hotspot label="Luggage tag" className="clay-baked" hit={[ALT.tag.x - 18, ALT.tag.y - 18, ALT.tag.w + 36, ALT.tag.h + 36]} onClick={() => setAltOpen('tag')}>
+              <g style={{ filter: 'drop-shadow(0 4px 4px rgba(60,30,10,0.35))' }}>
+                <ClayImage name="l1-tag" x={ALT.tag.x} y={ALT.tag.y} w={ALT.tag.w} h={ALT.tag.h} />
+              </g>
+            </Hotspot>
+          </>
+        ) : (
+          <ClayLayer
+            label="Torn ticket"
+            name={solved ? 'l1-ticket-whole' : 'l1-ticket-torn'}
+            box={solved ? L.ticketWhole : L.ticketTorn}
+            onClick={() => setOpen(true)}
+          />
+        )}
         <ClayLayer label="Mug of cocoa" name="l1-mug" box={L.mug} onClick={() => observe("Santa's cocoa. It's still warm.")} />
         {/* hidden golden bell: tucked behind Santa's mug on the desk */}
         <HiddenBell {...ROOMS[1].bell!} />
@@ -53,7 +76,13 @@ export default function Level1Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l1Intro} onDone={() => setPhase('explore')} />}
-      {solved && !open && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      {solved && !open && !altOpen && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      <InspectionModal open={altOpen === 'tag'} onClose={() => setAltOpen(null)} title="A smudged luggage tag" size="md" done={solved}>
+        {solved ? <LuggageTag destination="ROVANIEMI" /> : <TagPuzzle onSolved={() => setPhase('done')} />}
+      </InspectionModal>
+      <InspectionModal open={altOpen === 'board'} onClose={() => setAltOpen(null)} title="Departure board" tone="dark" size="lg">
+        <DepartureBoard />
+      </InspectionModal>
       <InspectionModal open={open} onClose={() => setOpen(false)} title="A torn ticket" size="lg" done={solved}>
         {solved ? (
           <div className="mx-auto max-w-[600px]">

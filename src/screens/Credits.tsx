@@ -1,3 +1,4 @@
+import { CatalystMarkColor } from '../components/Catalyst'
 import { clayAsset } from '../components/clayAsset'
 
 export default function Credits({ onBack }: { onBack: () => void }) {
@@ -12,9 +13,23 @@ export default function Credits({ onBack }: { onBack: () => void }) {
           <strong>The Last Light of Christmas</strong> — an original Christmas detective adventure. All characters, scenes and illustrations are
           original artwork drawn for this game. Music is an original music-box theme of bells and soft chords, synthesised in your browser.
         </p>
-        <h2 className="mt-8 font-display text-2xl font-semibold text-gold">Photograph</h2>
-        <p className="mt-2 text-white/85">
-          The background of the family photograph is a real photo by <strong>flightlog</strong>, licensed under{' '}
+        <h2 className="mt-8 font-display text-2xl font-semibold text-gold">Built on Catalyst</h2>
+        <p className="mt-2 flex items-start gap-3 text-white/85">
+          <CatalystMarkColor width={26} height={30} className="mt-1 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
+          <span>
+            This app is entirely hosted and run on the <strong>Catalyst</strong> platform: the game is served by Catalyst Slate, and the
+            leaderboard runs on Catalyst Functions and Data Store.
+          </span>
+        </p>
+        <p className="mt-4 text-white/85">
+          Designed and developed by the <strong>Catalyst team</strong>.
+        </p>
+        <button type="button" className="btn btn-red mt-10" onClick={onBack}>
+          ← Back
+        </button>
+        {/* Required by the photo's CC BY 2.0 licence: credit the photographer. */}
+        <p className="mt-8 text-xs text-white/45">
+          Family photo background: photo by flightlog,{' '}
           <a className="underline" href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">
             CC BY 2.0
           </a>
@@ -27,16 +42,8 @@ export default function Credits({ onBack }: { onBack: () => void }) {
           >
             Wikimedia Commons
           </a>
-          . Resized, redrawn with an illustration-style filter, and fictional characters added.
+          , adapted.
         </p>
-        <h2 className="mt-8 font-display text-2xl font-semibold text-gold">Places</h2>
-        <p className="mt-2 text-white/85">
-          The laboratory, monitoring station, toy factory, North Star Logistics and the warehouse at 24 Frost Road are all fictional. The coordinates
-          in the game point to open ground in a real Arctic research area — no real building is meant.
-        </p>
-        <button type="button" className="btn btn-red mt-10" onClick={onBack}>
-          ← Back
-        </button>
       </div>
     </div>
   )

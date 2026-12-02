@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { playMorse, stopMorse } from '../audio/sound'
 import { AnswerForm, normalize } from '../components/PuzzleContainer'
 
-/** Santa's message to the lab: MEET BY LAKE. Letters are separated by spaces, words by " / ". */
+/** Professor Nicholas's message to Santa: MEET BY LAKE. Letters are separated by spaces, words by " / ". */
 export const MORSE = '-- . . - / -... -.-- / .-.. .- -.- .'
 const WORDS = MORSE.split(' / ').map((w) => w.split(' '))
 const UNIT = 150

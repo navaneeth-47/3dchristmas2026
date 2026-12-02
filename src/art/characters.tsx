@@ -1,3 +1,4 @@
+import { clayAsset } from '../components/clayAsset'
 import type { ReactNode } from 'react'
 // Character illustrations. Every character is drawn around its own origin:
 // (0, 0) is the point between the feet, and the character extends upward (negative y).
@@ -576,118 +577,6 @@ export function Postmaster({ mood = 'happy', pose = 'idle', ...p }: Placement & 
 /* THE THIEVES                                                         */
 /* ------------------------------------------------------------------ */
 
-export function ThiefBoss({
-  mood = 'sly',
-  pose = 'idle',
-  back = false,
-  ...p
-}: Placement & { mood?: Mood; pose?: 'idle' | 'carry' | 'grab'; back?: boolean }) {
-  const SKIN = '#D9A57E'
-  const COAT = '#5B3F8C'
-  const armY = pose === 'carry' ? -166 : pose === 'grab' ? -208 : -112
-  return (
-    <g transform={place(p)} className={p.className}>
-      <Shadow rx={40} />
-      <rect x={-20} y={-110} width={15} height={96} fill="#4A4A58" />
-      <rect x={5} y={-110} width={15} height={96} fill="#4A4A58" />
-      <path d="M-5 -16 V0 H-32 Q-40 0 -36 -8 Q-30 -16 -20 -16 Z" fill="#2B2B33" />
-      <path d="M5 -16 V0 H32 Q40 0 36 -8 Q30 -16 20 -16 Z" fill="#2B2B33" />
-      <line x1={-26} y1={-200} x2={-40} y2={armY} stroke={COAT} strokeWidth={14} strokeLinecap="round" />
-      <circle cx={-40} cy={armY + 6} r={8} fill="#2B2B33" />
-      <path d="M-28 -210 L28 -210 Q36 -150 34 -92 L-34 -92 Q-36 -150 -28 -210 Z" fill={COAT} />
-      <path d="M2 -210 L28 -210 Q36 -150 34 -92 L2 -92 Z" fill="#000" opacity={0.1} />
-      <path d="M-24 -212 L-8 -176 L0 -206 L8 -176 L24 -212 Z" fill="#46306E" />
-      <rect x={-34} y={-140} width={68} height={8} fill="#2B2B33" />
-      <line x1={26} y1={-200} x2={40} y2={armY} stroke={COAT} strokeWidth={14} strokeLinecap="round" />
-      <circle cx={40} cy={armY + 6} r={8} fill="#2B2B33" />
-      <ellipse cx={0} cy={-248} rx={25} ry={32} fill={SKIN} />
-      <path d="M-26 -256 Q-28 -292 0 -294 Q28 -292 26 -256 Z" fill="#2B2B33" />
-      <rect x={-28} y={-262} width={56} height={11} rx={5} fill="#3A3A46" />
-      <circle cx={0} cy={-296} r={6} fill="#3A3A46" />
-      {back ? (
-        <path d="M-25 -250 Q-26 -222 0 -216 Q26 -222 25 -250 Z" fill="#3A2A20" />
-      ) : (
-        <>
-          {mood === 'surprised' ? (
-            <Brows cy={-246} gap={10} w={9} mood="surprised" />
-          ) : (
-            <g stroke={INK} strokeWidth={3} strokeLinecap="round">
-              <path d="M-16 -244 L-5 -242" />
-              <path d="M5 -246 L16 -250" />
-            </g>
-          )}
-          <Eyes cy={-236} gap={10} r={3.6} mood={mood === 'surprised' ? 'surprised' : 'sly'} />
-          <path d="M0 -236 Q10 -222 2 -218" fill="none" stroke="#B9805A" strokeWidth={3} strokeLinecap="round" />
-          <path d="M-14 -212 Q-6 -218 0 -214 Q6 -218 14 -212" fill="none" stroke="#3A2A20" strokeWidth={3} strokeLinecap="round" />
-          <Mouth cx={2} cy={-206} w={7} mood={mood === 'surprised' ? 'surprised' : 'sly'} />
-        </>
-      )}
-    </g>
-  )
-}
-
-export function ThiefSidekick({
-  mood = 'happy',
-  pose = 'idle',
-  back = false,
-  ...p
-}: Placement & { mood?: Mood; pose?: 'idle' | 'carry' | 'grab'; back?: boolean }) {
-  const SKIN = '#C68B63'
-  const JACKET = '#D9A13B'
-  const armY = pose === 'carry' ? -128 : pose === 'grab' ? -160 : -70
-  return (
-    <g transform={place(p)} className={p.className}>
-      <Shadow rx={46} />
-      <rect x={-28} y={-56} width={22} height={42} fill="#6B4A34" />
-      <rect x={6} y={-56} width={22} height={42} fill="#6B4A34" />
-      <rect x={-34} y={-16} width={30} height={16} rx={7} fill="#2B2B33" />
-      <rect x={4} y={-16} width={30} height={16} rx={7} fill="#2B2B33" />
-      <line x1={-44} y1={-124} x2={-56} y2={armY} stroke={JACKET} strokeWidth={17} strokeLinecap="round" />
-      <circle cx={-57} cy={armY + 6} r={9} fill={SKIN} />
-      <ellipse cx={0} cy={-100} rx={50} ry={52} fill={JACKET} />
-      <path d="M0 -150 A50 52 0 0 1 0 -48 Z" fill="#000" opacity={0.08} />
-      <line x1={0} y1={-148} x2={0} y2={-52} stroke="#B9822A" strokeWidth={3} />
-      <rect x={-50} y={-64} width={100} height={10} rx={5} fill="#B9822A" />
-      <line x1={44} y1={-124} x2={56} y2={armY} stroke={JACKET} strokeWidth={17} strokeLinecap="round" />
-      <circle cx={57} cy={armY + 6} r={9} fill={SKIN} />
-      <circle cx={0} cy={-172} r={30} fill={SKIN} />
-      {back ? (
-        <path d="M-30 -176 Q-28 -150 0 -144 Q28 -150 30 -176 Z" fill="#5B3A22" />
-      ) : (
-        <>
-          <g fill="#8A5E44" opacity={0.6}>
-            {[
-              [-12, -156],
-              [-6, -152],
-              [0, -150],
-              [6, -152],
-              [12, -156],
-              [-16, -160],
-              [16, -160],
-            ].map(([cx, cy]) => (
-              <circle key={`${cx}${cy}`} cx={cx} cy={cy} r={1.4} />
-            ))}
-          </g>
-          <Brows cy={-184} gap={11} w={12} mood={mood} color="#3A2A20" thick={5} />
-          <Eyes cy={-174} gap={11} r={4} mood={mood} />
-          <circle cx={0} cy={-166} r={6} fill="#D9705A" />
-          {mood === 'surprised' ? (
-            <Mouth cy={-154} w={7} mood="surprised" />
-          ) : (
-            <g>
-              <path d="M-13 -158 Q0 -142 13 -158 Z" fill="#7A2A2A" />
-              <rect x={-6} y={-158} width={5} height={5} fill="#fff" />
-              <rect x={1.5} y={-158} width={5} height={5} fill="#fff" />
-            </g>
-          )}
-        </>
-      )}
-      <path d="M-31 -182 Q-30 -206 2 -206 Q32 -204 32 -184 Z" fill="#7A5230" />
-      <path d="M-6 -186 Q18 -190 46 -180 Q44 -174 30 -176 Q10 -180 -6 -180 Z" fill="#634224" />
-    </g>
-  )
-}
-
 /* ------------------------------------------------------------------ */
 /* THE DETECTIVE (the player)                                          */
 /* ------------------------------------------------------------------ */
@@ -777,7 +666,7 @@ export function Child({ mood = 'happy', ...p }: Placement & { mood?: Mood }) {
 /* PORTRAITS for the dialogue box                                      */
 /* ------------------------------------------------------------------ */
 
-export type Speaker = 'pip' | 'santa' | 'nicholas' | 'elina' | 'postmaster'
+export type Speaker = 'pip' | 'santa' | 'nicholas' | 'elina' | 'postmaster' | 'postman'
 
 const PORTRAIT: Record<Speaker, { box: string; bg: string; name: string; draw: (mood?: Mood) => ReactNode }> = {
   pip: { box: '-58 -196 116 116', bg: '#CDEFDD', name: 'Pip', draw: (mood) => <Pip mood={mood} /> },
@@ -785,6 +674,8 @@ const PORTRAIT: Record<Speaker, { box: string; bg: string; name: string; draw: (
   nicholas: { box: '-52 -284 104 104', bg: '#DCEFFB', name: 'Professor Nicholas', draw: (mood) => <Nicholas mood={mood} /> },
   elina: { box: '-52 -276 104 104', bg: '#FBE3E6', name: 'Elina', draw: (mood) => <Elina mood={mood} /> },
   postmaster: { box: '-56 -272 112 112', bg: '#E1E9F7', name: 'Postmaster', draw: (mood) => <Postmaster mood={mood} /> },
+  // The elf postman exists only as a clay picture: the portrait is his head, cropped from it.
+  postman: { box: '40 40 240 240', bg: '#F6E3C6', name: 'Elf Postman', draw: () => <image href={clayAsset('l2-postman')} width={430} height={1000} /> },
 }
 
 export function speakerName(s: Speaker) {

@@ -1,13 +1,16 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Portrait } from '../art/characters'
 import { playSfx } from '../audio/sound'
 import { SoundButtons } from '../components/AudioManager'
 import { Snow } from '../components/Snow'
-import { PoweredByCatalyst } from '../components/Catalyst'
+import { CatalystMarkColor, PoweredByCatalyst } from '../components/Catalyst'
+import { LeaderboardButton } from '../components/Leaderboard'
 import { BELL_TOTAL, BellArt } from '../components/HiddenBell'
+import { LOGO_TOTAL } from '../components/CatalystEggs'
 import { clayAsset } from '../components/clayAsset'
 import { D } from '../data/dialogues'
+import { cleanName, getPlayer } from '../state/player'
 
 export function StartScreen({
   hasSave,
@@ -19,21 +22,38 @@ export function StartScreen({
 }: {
   hasSave: boolean
   storyUnlocked: boolean
-  onStart: () => void
+  /** Starts a new game for the named player. */
+  onStart: (name: string) => void
   onContinue: () => void
   onStory: () => void
   onCredits: () => void
 }) {
   const [confirming, setConfirming] = useState(false)
+  // Asking for the player's name before a new game starts (prefilled from last time).
+  const [naming, setNaming] = useState(false)
+  const [name, setName] = useState(() => getPlayer().name)
   const go = (fn: () => void) => () => {
     playSfx('click')
     fn()
+  }
+  const askName = () => {
+    playSfx('click')
+    setConfirming(false)
+    setNaming(true)
+  }
+  const begin = (e: FormEvent) => {
+    e.preventDefault()
+    const clean = cleanName(name)
+    if (!clean) return
+    playSfx('click')
+    onStart(clean)
   }
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
       <img src={clayAsset('start-bg')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-bottom" />
       <Snow count={60} />
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-20 flex items-center gap-2">
+        <LeaderboardButton labelled />
         <SoundButtons dark />
       </div>
       <div className="relative z-10 flex h-full flex-col items-center px-5 pt-[9vh] text-center text-white">
@@ -67,7 +87,32 @@ export function StartScreen({
           transition={{ delay: 0.9 }}
           className="mt-8 flex flex-col items-center gap-3"
         >
-          {confirming ? (
+          {naming ? (
+            <form onSubmit={begin} className="w-[min(22rem,90vw)] rounded-3xl bg-white/95 p-5 text-navy shadow-xl">
+              <label htmlFor="player-name" className="block font-display text-lg font-semibold">
+                What’s your name?
+              </label>
+              <p className="mt-1 text-sm text-navy/70">Solve it fast to get on the leaderboard.</p>
+              <input
+                id="player-name"
+                autoFocus
+                autoComplete="nickname"
+                maxLength={20}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="mt-3 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-2.5 text-center font-display text-lg font-semibold text-navy outline-none placeholder:font-normal placeholder:text-navy/35 focus:border-xred/60"
+              />
+              <div className="mt-4 flex justify-center gap-2">
+                <button type="button" className="btn btn-light btn-sm !border-2 !border-navy/10" onClick={() => setNaming(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-red btn-sm" disabled={!cleanName(name)}>
+                  Let’s go!
+                </button>
+              </div>
+            </form>
+          ) : confirming ? (
             <div className="rounded-3xl bg-white/95 p-5 text-navy shadow-xl">
               <p className="font-display text-lg font-semibold">Start a new investigation?</p>
               <p className="mt-1 text-sm text-navy/70">Your saved progress will be cleared.</p>
@@ -75,7 +120,7 @@ export function StartScreen({
                 <button type="button" className="btn btn-light btn-sm !border-2 !border-navy/10" onClick={() => setConfirming(false)}>
                   Cancel
                 </button>
-                <button type="button" className="btn btn-red btn-sm" onClick={go(onStart)}>
+                <button type="button" className="btn btn-red btn-sm" onClick={askName}>
                   Start over
                 </button>
               </div>
@@ -90,13 +135,14 @@ export function StartScreen({
               <button
                 type="button"
                 className={`btn min-w-[15rem] ${hasSave ? 'btn-light' : 'btn-red px-8 py-4 text-lg'}`}
-                onClick={hasSave ? () => setConfirming(true) : go(onStart)}
+                onClick={hasSave ? () => setConfirming(true) : askName}
               >
                 Start Investigation
               </button>
               <p className="frost-pill mt-1 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2.5 font-display text-sm font-semibold text-white/95">
                 <BellArt size={22} />
-                Psst! {BELL_TOTAL} golden bells are hidden in the game. Find them all for a secret gift!
+                <CatalystMarkColor width={15} height={17} />
+                Psst! Find all {BELL_TOTAL} hidden golden bells and {LOGO_TOTAL} hidden Catalyst logos to unlock a secret gift!
               </p>
               {storyUnlocked && (
                 <button type="button" className="btn btn-light btn-sm" onClick={go(onStory)}>

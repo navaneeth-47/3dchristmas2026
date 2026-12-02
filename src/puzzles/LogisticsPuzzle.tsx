@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
 import { CatalystMark } from '../components/Catalyst'
+import { useFindLogo } from '../components/CatalystEggs'
 import { celebrate, fumble } from '../state/celebrate'
 import { normalize } from '../components/PuzzleContainer'
 
@@ -221,8 +222,27 @@ function Tab({ active, title, icon, onClick }: { active: boolean; title: string;
   )
 }
 
+/** Revisiting the security room: the computer's browser with only the Catalyst Slate page (logo #3). */
+export function CatalystSlateBrowser() {
+  const find = useFindLogo()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => find('slate'), [])
+  return (
+    <div className="overflow-hidden rounded-xl bg-[#DEE3EA] shadow-2xl ring-1 ring-black/10">
+      <div className="flex items-center gap-2 bg-white px-3 py-2">
+        <span className="text-slate-400">‹ ›</span>
+        <div className="flex-1 truncate rounded-full bg-slate-100 px-4 py-1.5 font-body text-sm text-slate-500">catalyst.zoho.com/slate</div>
+      </div>
+      <div className="max-h-[62vh] overflow-y-auto bg-white">
+        <CatalystSlateSite />
+      </div>
+    </div>
+  )
+}
+
 export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
   const [tab, setTab] = useState<'catalyst' | 'find'>('find')
+  const find = useFindLogo()
   const [found, setFound] = useState(false)
 
   return (
@@ -254,6 +274,7 @@ export function LogisticsPuzzle({ onSolved }: { onSolved: () => void }) {
           onClick={() => {
             playSfx('click')
             setTab('catalyst')
+            find('slate') // hidden Catalyst logo #3: peeking at the Catalyst Slate tab
           }}
         />
       </div>

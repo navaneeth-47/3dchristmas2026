@@ -18,6 +18,18 @@ export interface Progress {
   musicOn: boolean
   /** Hidden golden bells found in this playthrough (ids like 'l1'). */
   eggs: string[]
+  /** True for a run started with a name, so its time can go on the leaderboard. Testing shortcuts turn it off. */
+  timed: boolean
+  /** The finishing time, set when the last level is solved. */
+  finalMs: number | null
+  /** The leaderboard has answered for this run (or refused it), so it isn't sent again. */
+  submitted: boolean
+  /** Where the finishing time placed on the leaderboard. */
+  result: { rank: number; best: number } | null
+  /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
+  alt: number[]
+  /** Hidden Catalyst logos found in this playthrough ('mug', 'shirt', 'slate'). */
+  logos: string[]
 }
 
 const fresh = (): Progress => ({
@@ -32,6 +44,12 @@ const fresh = (): Progress => ({
   muted: false,
   musicOn: true,
   eggs: [],
+  timed: false,
+  finalMs: null,
+  submitted: false,
+  result: null,
+  alt: [],
+  logos: [],
 })
 
 function load(): Progress {
@@ -100,6 +118,12 @@ export function useProgress() {
   const ctx = useContext(ProgressContext)
   if (!ctx) throw new Error('useProgress must be used inside ProgressProvider')
   return ctx
+}
+
+/** True when this level plays its alternate puzzle. */
+export function useAlt(level: number) {
+  const { progress } = useProgress()
+  return (progress.alt ?? []).includes(level)
 }
 
 /** Level sub-phase that survives refreshes. */

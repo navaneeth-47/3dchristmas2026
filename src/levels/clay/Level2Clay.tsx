@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { playSfx } from '../../audio/sound'
-import { ClayLayer, ClayPip, ClayRoom, clayAsset, preloadClay } from '../../components/ClayScene'
+import { ClayImage, ClayLayer, ClayPip, ClayRoom, clayAsset, preloadClay, SoftShadow } from '../../components/ClayScene'
+import { Hotspot } from '../../components/InteractiveScene'
+import { StampPuzzle } from '../../puzzles/alt/StampPuzzle'
 import { DialogueBox } from '../../components/DialogueBox'
 import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { CoordinatePuzzle } from '../../puzzles/CoordinatePuzzle'
-import { useLevelPhase } from '../../state/progress'
+import { useAlt, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
-preloadClay(['l2-room', 'l2-parcel', 'l2-bell', 'l2-postbox', 'l2-sack', 'l2-window', 'pip-worried', 'pip-happy', 'pip-pointing'])
+preloadClay(['l2-postman', 'l2-stamp', 'l2-room', 'l2-parcel', 'l2-bell', 'l2-postbox', 'l2-sack', 'l2-window', 'pip-worried', 'pip-happy', 'pip-pointing'])
 
 // Object positions in the 1536×864 room render.
 const L = {
@@ -26,6 +28,10 @@ export default function Level2Clay({ onComplete }: LevelProps) {
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const [note, observe] = useObservation()
+  // Alternate puzzle: an elf postman brings a letter with no address, only a Norwegian stamp.
+  const alt = useAlt(2)
+  const [letterOpen, setLetterOpen] = useState(false)
+  const POSTMAN = { x: 1062, y: 872, h: 420 }
 
   return (
     <div className="relative h-full">
@@ -44,15 +50,32 @@ export default function Level2Clay({ onComplete }: LevelProps) {
           label="Parcel for Santa"
           name="l2-parcel"
           box={L.parcel}
-          onClick={() => (phase === 'intro' ? observe('A parcel addressed to Santa.') : setOpen(true))}
+          onClick={() =>
+            alt ? observe('Parcels waiting to be sorted.') : phase === 'intro' ? observe('A parcel addressed to Santa.') : setOpen(true)
+          }
         />
         <ClayLayer label="Christmas postbox" name="l2-postbox" box={L.postbox} onClick={() => observe('A special postbox for Christmas letters.')} />
         <ClayLayer label="Sack of letters" name="l2-sack" box={L.sack} onClick={() => observe('So many letters to Santa!')} />
+        {alt && (
+          <Hotspot
+            label="Elf postman with a letter"
+            className="clay-baked"
+            onClick={() => (phase === 'intro' ? observe('The postman is holding a letter.') : setLetterOpen(true))}
+          >
+            <SoftShadow x={POSTMAN.x} y={POSTMAN.y - 4} w={POSTMAN.h * 0.43 * 0.9} />
+            <ClayImage name="l2-postman" x={POSTMAN.x - (POSTMAN.h * 0.43) / 2} y={POSTMAN.y - POSTMAN.h} w={POSTMAN.h * 0.43} h={POSTMAN.h} />
+          </Hotspot>
+        )}
         <ClayPip mood="happy" x={190} y={834} h={400} />
       </ClayRoom>
       {note}
-      {phase === 'intro' && <DialogueBox lines={D.l2Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l2Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      {phase === 'intro' && <DialogueBox lines={alt ? D.l2AltIntro : D.l2Intro} onDone={() => setPhase('explore')} />}
+      {phase === 'done' && !open && !letterOpen && (
+        <DialogueBox lines={alt ? D.l2AltDone : D.l2Done} onDone={onComplete} finalLabel="Let’s go ›" />
+      )}
+      <InspectionModal open={letterOpen} onClose={() => setLetterOpen(false)} title="A letter with no address" size="lg" done={phase === 'done'}>
+        <StampPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
+      </InspectionModal>
       <InspectionModal
         open={open}
         onClose={() => setOpen(false)}
