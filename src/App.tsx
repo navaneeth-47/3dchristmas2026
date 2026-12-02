@@ -61,6 +61,10 @@ function Game() {
   const { progress, update, completeLevel, resetGame } = useProgress()
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const level = Math.min(progress.currentLevel, 8)
+  // If the game was reset (Play Again here or in another tab), never stay inside the old game.
+  useEffect(() => {
+    if (!progress.started && screen.name !== 'menu' && screen.name !== 'credits') setScreen({ name: 'menu' })
+  }, [progress.started, screen.name])
   useEffect(() => {
     // On the title screen, quietly fetch the level the player will start in (code and pictures)
     // and the three.js effects, once the title picture has had its head start.

@@ -85,6 +85,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [progress])
 
+  // Keep every open tab on the same game: when another tab saves (a new game, Play Again, a find),
+  // take its save instead of later writing this tab's stale copy over it.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return
+      try {
+        setProgress(e.newValue ? { ...fresh(), ...JSON.parse(e.newValue) } : fresh())
+      } catch {
+        /* ignore a bad value */
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   const update = useCallback((fn: (p: Progress) => Progress) => setProgress(fn), [])
 
   const api = useMemo<ProgressApi>(
