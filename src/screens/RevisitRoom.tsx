@@ -8,8 +8,9 @@ import { CatalystSlateBrowser } from '../puzzles/LogisticsPuzzle'
 import { BellCounter, HiddenBell } from '../components/HiddenBell'
 import { LeaderboardButton } from '../components/Leaderboard'
 import { levelTitle } from '../data/levels'
-import { ALT_PROPS, ROOMS } from '../data/rooms'
+import { ALT_PROPS, ROOMS, ROOMS_F3, SHIRT_LOGO_F3 } from '../data/rooms'
 import { IdleScreen } from '../components/IdleScreen'
+import { BrowserScreen, CorkBoard, LaptopProp, StickyNoteProp } from '../puzzles/alt3/props'
 import { useProgress } from '../state/progress'
 
 /**
@@ -33,7 +34,8 @@ export default function RevisitRoom({
 }) {
   const { progress } = useProgress()
   const [browser, setBrowser] = useState(false)
-  const cfg = ROOMS[level]
+  const flow3 = (progress.alt3 ?? []).includes(level)
+  const cfg = (flow3 && ROOMS_F3[level]) || ROOMS[level]
   // A general hint only: it never says what (if anything) is hidden in this particular room.
   const note = 'Free roam: navigate using the arrows above to find the hidden easter eggs.'
   return (
@@ -54,7 +56,7 @@ export default function RevisitRoom({
           </button>
           <div className="min-w-0 truncate px-1.5 font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
             <span className="font-normal text-white/70">Revisiting · </span>
-            {levelTitle(level, (progress.alt ?? []).includes(level))}
+            {levelTitle(level, (progress.alt ?? []).includes(level), (progress.alt3 ?? []).includes(level))}
           </div>
           <button
             type="button"
@@ -89,14 +91,29 @@ export default function RevisitRoom({
                 <ClayImage name={p.name} x={p.x} y={p.y} w={p.w} h={p.h} />
               </g>
             ))}
+          {/* Flow 3 rooms keep their code-drawn props too (scenery only); the cabin board is in every flow */}
+          {flow3 && level === 1 && (
+            <>
+              <LaptopProp scenery />
+              <StickyNoteProp scenery />
+            </>
+          )}
+          {flow3 && level === 2 && (
+            <g style={{ pointerEvents: 'none' }}>
+              <SoftShadow x={971.7 + 90.3} y={452 + 420 - 4} w={180.6 * 0.9} />
+              <ClayImage name="l2-postman" x={971.7} y={452} w={180.6} h={420} />
+            </g>
+          )}
+          {level === 4 && <CorkBoard scenery />}
           {/* the hidden Catalyst logos stay findable on a revisit */}
           {level === 3 && <MugLogo />}
-          {level === 5 && <SweaterLogo />}
+          {level === 5 && <SweaterLogo box={flow3 ? SHIRT_LOGO_F3 : undefined} />}
           {level === 7 && (
             <ClayLayer label="Computer" name="l7-computer" box={{ x: 768, y: 280, w: 232, h: 182 }} onClick={() => setBrowser(true)} />
           )}
           {/* Flow 2's lab never showed Morse code: cover the dots baked into the room picture */}
           {level === 3 && (progress.alt ?? []).includes(3) && <IdleScreen />}
+          {level === 3 && flow3 && <BrowserScreen />}
           {cfg.bell && <HiddenBell {...cfg.bell} />}
           {cfg.decor?.map((d) => (
             <ClayFigure key={d.name} name={d.name} x={d.x} y={d.y} h={d.h} aspect={d.aspect} />

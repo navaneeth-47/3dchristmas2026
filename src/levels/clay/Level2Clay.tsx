@@ -8,7 +8,8 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { CoordinatePuzzle } from '../../puzzles/CoordinatePuzzle'
-import { useAlt, useLevelPhase } from '../../state/progress'
+import { NorwegianLetter } from '../../puzzles/alt3/NorwegianLetter'
+import { useAlt, useAlt3, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay(['l2-postman', 'l2-stamp', 'l2-room', 'l2-parcel', 'l2-bell', 'l2-postbox', 'l2-sack', 'l2-window', 'pip-worried', 'pip-happy', 'pip-pointing'])
@@ -24,12 +25,15 @@ const L = {
 
 /** Level 2 in soft clay: same story and coordinate puzzle as the classic post office. */
 export default function Level2Clay({ onComplete }: LevelProps) {
-  const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'done'>(2, 'intro')
+  const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'look' | 'done'>(2, 'intro')
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const [note, observe] = useObservation()
   // Alternate puzzle: an elf postman brings a letter with no address, only a Norwegian stamp.
-  const alt = useAlt(2)
+  const flow2 = useAlt(2)
+  // Flow 3: the same postman, but the letter is written in Norwegian and must be translated.
+  const flow3 = useAlt3(2)
+  const alt = flow2 || flow3
   const [letterOpen, setLetterOpen] = useState(false)
   const POSTMAN = { x: 1062, y: 872, h: 420 }
 
@@ -60,7 +64,12 @@ export default function Level2Clay({ onComplete }: LevelProps) {
           <Hotspot
             label="Elf postman with a letter"
             className="clay-baked"
-            onClick={() => (phase === 'intro' ? observe('The postman is holding a letter.') : setLetterOpen(true))}
+            onClick={() => {
+              if (phase === 'intro') return observe('The postman is holding a letter.')
+              // Flow 3: Pip reacts to the language the first time the letter is opened
+              if (flow3 && phase === 'explore') return setPhase('look')
+              setLetterOpen(true)
+            }}
           >
             <SoftShadow x={POSTMAN.x} y={POSTMAN.y - 4} w={POSTMAN.h * 0.43 * 0.9} />
             <ClayImage name="l2-postman" x={POSTMAN.x - (POSTMAN.h * 0.43) / 2} y={POSTMAN.y - POSTMAN.h} w={POSTMAN.h * 0.43} h={POSTMAN.h} />
@@ -69,12 +78,25 @@ export default function Level2Clay({ onComplete }: LevelProps) {
         <ClayPip mood="happy" x={190} y={834} h={400} />
       </ClayRoom>
       {note}
-      {phase === 'intro' && <DialogueBox lines={alt ? D.l2AltIntro : D.l2Intro} onDone={() => setPhase('explore')} />}
+      {phase === 'intro' && <DialogueBox lines={flow3 ? D.l2Alt3Intro : alt ? D.l2AltIntro : D.l2Intro} onDone={() => setPhase('explore')} />}
+      {phase === 'look' && (
+        <DialogueBox
+          lines={D.l2Alt3Look}
+          onDone={() => {
+            setPhase('explore')
+            setLetterOpen(true)
+          }}
+        />
+      )}
       {phase === 'done' && !open && !letterOpen && (
         <DialogueBox lines={alt ? D.l2AltDone : D.l2Done} onDone={onComplete} finalLabel="Let’s go ›" />
       )}
-      <InspectionModal open={letterOpen} onClose={() => setLetterOpen(false)} title="A letter with no address" size="lg" done={phase === 'done'}>
-        <StampPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
+      <InspectionModal open={letterOpen} onClose={() => setLetterOpen(false)} title={flow3 ? 'A letter in Norwegian' : 'A letter with no address'} size="lg" done={phase === 'done'}>
+        {flow3 ? (
+          <NorwegianLetter solved={phase === 'done'} onSolved={() => setPhase('done')} />
+        ) : (
+          <StampPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
+        )}
       </InspectionModal>
       <InspectionModal
         open={open}

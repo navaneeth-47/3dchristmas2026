@@ -28,6 +28,8 @@ export interface Progress {
   result: { rank: number; best: number } | null
   /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
   alt: number[]
+  /** Levels playing their third set of puzzles (Flow 3). Empty means flow 1 or 2. */
+  alt3: number[]
   /** Hidden Catalyst logos found in this playthrough ('mug', 'shirt', 'slate'). */
   logos: string[]
 }
@@ -49,6 +51,7 @@ const fresh = (): Progress => ({
   submitted: false,
   result: null,
   alt: [],
+  alt3: [],
   logos: [],
 })
 
@@ -139,6 +142,12 @@ export function useProgress() {
 export function useAlt(level: number) {
   const { progress } = useProgress()
   return (progress.alt ?? []).includes(level)
+}
+
+/** True when this level plays its Flow 3 puzzle. */
+export function useAlt3(level: number) {
+  const { progress } = useProgress()
+  return (progress.alt3 ?? []).includes(level)
 }
 
 /** Level sub-phase that survives refreshes. */

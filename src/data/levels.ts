@@ -65,6 +65,15 @@ const ALT_TITLES: Record<number, string> = {
   2: 'The Letter With No Address',
 }
 
-export function levelTitle(level: number, alt: boolean) {
+/** Titles for levels playing their Flow 3 puzzle. */
+const ALT3_TITLES: Record<number, string> = {
+  1: "Santa's Laptop",
+  2: 'A Letter in Norwegian',
+  3: "Santa's Computer",
+  5: "Nicholas's Typewriter",
+}
+
+export function levelTitle(level: number, alt: boolean, alt3 = false) {
+  if (alt3 && ALT3_TITLES[level]) return ALT3_TITLES[level]
   return (alt && ALT_TITLES[level]) || levelMeta(level).title
 }

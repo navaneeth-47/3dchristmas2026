@@ -930,6 +930,11 @@ button {
     opacity: 0;
   }
 }
+/* Invisible click zones over a picture (Flow 3 Level 5): no focus box or hover effect. */
+.f3-zone {
+  cursor: pointer;
+  outline: none;
+}
 /* Hidden Catalyst logos: clickable, but no hover glow that would give them away. */
 .catalyst-egg {
   cursor: pointer;

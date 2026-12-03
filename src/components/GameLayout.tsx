@@ -41,26 +41,28 @@ function LevelJump({ level }: { level: number }) {
   )
 }
 
-/** Testing button: switches this level between its original and alternate puzzle, from the start. */
+/** Testing button: cycles this level through its puzzles (original, flow 2, flow 3), from the start. */
 function AltToggle({ level }: { level: number }) {
   const { progress, update } = useProgress()
-  const on = (progress.alt ?? []).includes(level)
+  const flow = (progress.alt ?? []).includes(level) ? 2 : (progress.alt3 ?? []).includes(level) ? 3 : 1
+  const next = flow === 1 ? 2 : flow === 2 ? 3 : 1
   return (
     <button
       type="button"
-      className={`btn btn-sm !px-3 !py-1.5 !text-[0.7rem] !text-white ${on ? '!bg-gold/70' : '!bg-white/15'}`}
-      title="Testing: switch between the original and the alternate puzzle"
+      className={`btn btn-sm !px-3 !py-1.5 !text-[0.7rem] !text-white ${flow === 1 ? '!bg-white/15' : '!bg-gold/70'}`}
+      title="Testing: cycle between the original, alternate and flow 3 puzzles"
       onClick={() =>
         update((p) => ({
           ...p,
           timed: false, // testing shortcuts take the run off the leaderboard
-          alt: on ? (p.alt ?? []).filter((l) => l !== level) : [...(p.alt ?? []), level],
+          alt: next === 2 ? [...(p.alt ?? []).filter((l) => l !== level), level] : (p.alt ?? []).filter((l) => l !== level),
+          alt3: next === 3 ? [...(p.alt3 ?? []).filter((l) => l !== level), level] : (p.alt3 ?? []).filter((l) => l !== level),
           // restart the level from its first step
           levelPhase: Object.fromEntries(Object.entries(p.levelPhase).filter(([k]) => Number(k) !== level)),
         }))
       }
     >
-      {on ? 'Original puzzle' : 'Alternate puzzle'}
+      {next === 1 ? 'Original puzzle' : next === 2 ? 'Alternate puzzle' : 'Flow 3 puzzle'}
     </button>
   )
 }
@@ -107,6 +109,7 @@ export function ProgressLights({
 }) {
   const { progress } = useProgress()
   const alt = progress.alt ?? []
+  const alt3 = progress.alt3 ?? []
   return (
     <svg viewBox="0 0 184 30" className="h-6 w-auto sm:h-7" role="img" aria-label={`${progress.completed.length} of 8 clues solved`}>
       <path d="M2 6 Q46 18 92 6 Q138 18 182 6" fill="none" stroke="#2B3A2E" strokeWidth="2" />
@@ -125,7 +128,7 @@ export function ProgressLights({
             className={pickable ? 'bulb-pick' : undefined}
             role={pickable ? 'button' : undefined}
             tabIndex={pickable ? 0 : undefined}
-            aria-label={pickable ? `Revisit ${levelTitle(i + 1, alt.includes(i + 1))}` : undefined}
+            aria-label={pickable ? `Revisit ${levelTitle(i + 1, alt.includes(i + 1), alt3.includes(i + 1))}` : undefined}
             onClick={pickable ? () => onPick(i + 1) : undefined}
             onKeyDown={
               pickable
@@ -138,7 +141,7 @@ export function ProgressLights({
                 : undefined
             }
           >
-            {pickable && <title>{`Revisit: ${levelTitle(i + 1, alt.includes(i + 1))}`}</title>}
+            {pickable && <title>{`Revisit: ${levelTitle(i + 1, alt.includes(i + 1), alt3.includes(i + 1))}`}</title>}
             {pickable && <rect x={x - 11} y={0} width={22} height={30} fill="transparent" />}
             <rect x={x - 2.5} y={y - 2} width={5} height={5} rx={1} fill="#3A4A3E" />
             <ellipse
@@ -200,8 +203,8 @@ export function GameLayout({
             <button
               type="button"
               className="icon-btn icon-btn-glass"
-              aria-label={`Back to the previous room: ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
-              title={`Back to ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1))}`}
+              aria-label={`Back to the previous room: ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1), (progress.alt3 ?? []).includes(level - 1))}`}
+              title={`Back to ${levelTitle(level - 1, (progress.alt ?? []).includes(level - 1), (progress.alt3 ?? []).includes(level - 1))}`}
               onClick={() => onRevisit(level - 1)}
             >
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
@@ -211,7 +214,7 @@ export function GameLayout({
           )}
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-semibold tracking-wide text-white [text-shadow:0_1px_6px_rgba(10,16,30,0.45)] sm:text-lg">
-              {levelTitle(level, (progress.alt ?? []).includes(level))}
+              {levelTitle(level, (progress.alt ?? []).includes(level), (progress.alt3 ?? []).includes(level))}
             </div>
           </div>
         </div>

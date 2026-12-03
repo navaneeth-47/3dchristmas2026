@@ -85,6 +85,30 @@ export const CLAY_FX: Record<string, Fx> = {
       ),
     ],
   },
+  // Flow 3's redrawn Level 5 living room
+  'l5-room-f3': {
+    lights: [
+      { x: 130, y: 570, r: 150, color: '#ff8a3a', kind: 'flicker', strength: 0.55 },
+      { x: 158, y: 98, r: 20, color: '#ffd27a', kind: 'flicker', phase: 0.3 },
+      { x: 203, y: 108, r: 20, color: '#ffd27a', kind: 'flicker', phase: 0.8 },
+      { x: 282, y: 195, r: 26, color: '#ffc46a', kind: 'flicker', phase: 0.5, strength: 0.6 },
+      { x: 1077, y: 145, r: 80, color: '#ffd9a0', kind: 'pulse', speed: 5, strength: 0.35 },
+      ...twinkle(
+        [
+          [1455, 152],
+          [1420, 340],
+          [1476, 322],
+          [1398, 452],
+          [1466, 408],
+          [1300, 540],
+          [1295, 432],
+          [1437, 572],
+        ],
+        ['#ffd36a', '#fff0b0'],
+        16,
+      ),
+    ],
+  },
   'l6-room': {
     snow: [
       { x: 1125, y: 330, w: 285, h: 190, count: 70, size: 4 },

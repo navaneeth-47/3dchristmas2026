@@ -148,7 +148,7 @@ function Game() {
     resetGame()
     resetClock()
     const flow = pickFlow()
-    update((p) => ({ ...p, started: true, timed: true, alt: flow === 2 ? [...ALT_LEVELS] : [] }))
+    update((p) => ({ ...p, started: true, timed: true, alt: flow === 2 ? [...ALT_LEVELS] : [], alt3: flow === 3 ? [...ALT_LEVELS] : [] }))
     setScreen({ name: 'level' })
   }
 
@@ -176,7 +176,7 @@ function Game() {
           >
             <Suspense fallback={<Loading />}>
               {/* key: a fresh component per level so no state leaks between levels */}
-              <CurrentLevel key={`${level}${(progress.alt ?? []).includes(level) ? 'b' : 'a'}`} onComplete={finishLevel} />
+              <CurrentLevel key={`${level}${(progress.alt ?? []).includes(level) ? 'b' : (progress.alt3 ?? []).includes(level) ? 'c' : 'a'}`} onComplete={finishLevel} />
             </Suspense>
           </GameLayout>
         )}

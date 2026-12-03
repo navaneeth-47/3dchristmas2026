@@ -110,3 +110,17 @@ export const ALT_PROPS: Record<number, AltProp[]> = {
   2: [{ name: 'l2-postman', label: 'Elf postman with a letter', x: 971.7, y: 452, w: 180.6, h: 420 }],
   3: [{ name: 'l3-radio', label: 'Radio', x: 640, y: 380, w: 76, h: 81 }],
 }
+
+/** Flow 3 rooms that are redrawn (the Level 5 living room with the typewriter desk). */
+export const ROOMS_F3: Record<number, (typeof ROOMS)[number]> = {
+  5: {
+    room: 'l5-room-f3',
+    label: "Professor Nicholas's family home",
+    bg: '#c79a6e',
+    // among the dark boughs low on the tree
+    bell: { id: 'l5', x: 1404, y: 606, size: 58, tint: '#5a4a2c', tintStrength: 0.04 },
+  },
+}
+
+/** Where the logo on Elina's sweater is in the Flow 3 Level 5 picture (scene units). */
+export const SHIRT_LOGO_F3 = { x: 1243, y: 328, w: 28, h: 32 }

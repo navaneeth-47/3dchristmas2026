@@ -55,9 +55,9 @@ export function MugLogo() {
  * (regenerated with the white sweater and the embroidered logo), so this is only its click area.
  */
 const SHIRT_LOGO = { x: 1117.7, y: 367.2, w: 22.9, h: 27.1 }
-export function SweaterLogo() {
+export function SweaterLogo({ box }: { box?: { x: number; y: number; w: number; h: number } }) {
   const find = useFindLogo()
-  const L = SHIRT_LOGO
+  const L = box ?? SHIRT_LOGO
   return (
     <Hotspot label="Logo on Elina's sweater" className="catalyst-egg" sound={false} onClick={() => find('shirt')}>
       <rect x={L.x - 6} y={L.y - 6} width={L.w + 12} height={L.h + 12} fill="transparent" />

@@ -9,7 +9,9 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { TicketArt, TicketPuzzle } from '../../puzzles/TicketPuzzle'
-import { useAlt, useLevelPhase } from '../../state/progress'
+import { LaptopScreen, StickyNote } from '../../puzzles/alt3/LaptopPuzzle'
+import { LaptopProp, StickyNoteProp } from '../../puzzles/alt3/props'
+import { useAlt, useAlt3, useLevelPhase, usePuzzleState } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay(['l1-tag', 'l1-board', 'l1-room', 'l1-lamp', 'l1-ticket-torn', 'l1-ticket-whole', 'l1-mug', 'l1-gifts', 'l1-tree', 'pip-worried', 'pip-happy', 'pip-pointing'])
@@ -40,13 +42,23 @@ export default function Level1Clay({ onComplete }: LevelProps) {
   // Alternate puzzle: the smudged luggage tag and the departure board.
   const alt = useAlt(1)
   const [altOpen, setAltOpen] = useState<'tag' | 'board' | null>(null)
+  // Flow 3: Santa's locked laptop. The sticky note hints at the password; unlocking shows the booking.
+  const flow3 = useAlt3(1)
+  const [laptopOpen, setLaptopOpen] = useState<'laptop' | 'note' | null>(null)
+  const [unlockedSaved, setUnlocked] = usePuzzleState('l1-unlocked', false)
+  const unlocked = unlockedSaved || solved
 
   return (
     <div className="relative h-full">
       <ClayRoom room="l1-room" label="Santa's workshop" bg="#a8693f">
         {/* Objects are baked into the room render; these layers make them clickable in place. */}
         <ClayLayer label="Desk lamp" name="l1-lamp" box={L.lamp} onClick={() => observe('His desk lamp is still on.')} />
-        {alt ? (
+        {flow3 ? (
+          <>
+            <LaptopProp onClick={() => (phase === 'intro' ? observe('Santa\'s laptop. It is locked.') : setLaptopOpen('laptop'))} />
+            <StickyNoteProp onClick={() => (phase === 'intro' ? observe('A sticky note on the laptop.') : setLaptopOpen('note'))} />
+          </>
+        ) : alt ? (
           <>
             <Hotspot label="Departure board" className="clay-baked" onClick={() => setAltOpen('board')}>
               <g style={{ filter: 'drop-shadow(0 8px 10px rgba(60,30,10,0.35))' }}>
@@ -76,7 +88,20 @@ export default function Level1Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l1Intro} onDone={() => setPhase('explore')} />}
-      {solved && !open && !altOpen && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      {solved && !open && !altOpen && !laptopOpen && <DialogueBox lines={D.l1Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      <InspectionModal open={laptopOpen === 'note'} onClose={() => setLaptopOpen(null)} title="A sticky note" size="md">
+        <StickyNote />
+      </InspectionModal>
+      <InspectionModal open={laptopOpen === 'laptop'} onClose={() => setLaptopOpen(null)} title="Santa's laptop" tone="dark" size="lg" done={solved}>
+        <LaptopScreen
+          unlocked={unlocked}
+          onUnlock={() => setUnlocked(true)}
+          onContinue={() => {
+            setLaptopOpen(null)
+            setPhase('done')
+          }}
+        />
+      </InspectionModal>
       <InspectionModal open={altOpen === 'tag'} onClose={() => setAltOpen(null)} title="A smudged luggage tag" size="md" done={solved}>
         {solved ? <LuggageTag destination="ROVANIEMI" /> : <TagPuzzle onSolved={() => setPhase('done')} />}
       </InspectionModal>

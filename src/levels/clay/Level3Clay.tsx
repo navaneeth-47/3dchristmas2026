@@ -12,7 +12,9 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { FrozenLakeMap, MorsePuzzle } from '../../puzzles/MorsePuzzle'
-import { useAlt, useLevelPhase } from '../../state/progress'
+import { BrowserTabs } from '../../puzzles/alt3/BrowserTabs'
+import { BrowserScreen } from '../../puzzles/alt3/props'
+import { useAlt, useAlt3, useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
 preloadClay([
@@ -46,6 +48,8 @@ export default function Level3Clay({ onComplete }: LevelProps) {
   const signal = phase !== 'intro'
   // Alternate puzzle: the message comes over the desk radio instead of the computer.
   const alt = useAlt(3)
+  // Flow 3: the lab computer is on with a browser. Opening its map tab solves the level.
+  const flow3 = useAlt3(3)
   const RADIO = ALT_PROPS[3][0]
 
   useEffect(() => {
@@ -57,7 +61,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
 
   return (
     <div className="relative h-full">
-      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal && !alt ? ['l3-signal'] : []}>
+      <ClayRoom room="l3-room" label="Arctic research laboratory" bg="#27365a" fx={signal && !alt && !flow3 ? ['l3-signal'] : []}>
         <ClayLayer
           label="Laboratory computer"
           name="l3-computer"
@@ -66,7 +70,8 @@ export default function Level3Clay({ onComplete }: LevelProps) {
         />
         {/* No signal on the computer (before it starts, or all level long when the radio has the message):
             an idle monitoring screen over the Morse dots. */}
-        {(!signal || alt) && <IdleScreen />}
+        {(!signal || alt) && !(flow3 && signal) && <IdleScreen />}
+        {flow3 && signal && <BrowserScreen />}
         {alt && (
           <Hotspot label="Radio" className="clay-baked" onClick={() => (signal ? setOpen(true) : observe('An old radio. It’s quiet.'))}>
             {signal && phase !== 'done' && (
@@ -97,12 +102,12 @@ export default function Level3Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={D.l3Intro} onDone={() => setPhase('signal')} />}
-      {phase === 'signal' && signalDialog && <DialogueBox lines={alt ? D.l3AltSignal : D.l3Signal} onDone={() => setPhase('explore')} />}
-      {phase === 'done' && !open && <DialogueBox lines={D.l3Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      {phase === 'signal' && signalDialog && <DialogueBox lines={flow3 ? D.l3Alt3Signal : alt ? D.l3AltSignal : D.l3Signal} onDone={() => setPhase('explore')} />}
+      {phase === 'done' && !open && <DialogueBox lines={flow3 ? D.l3Alt3Done : D.l3Done} onDone={onComplete} finalLabel="Let’s go ›" />}
       <InspectionModal
         open={open}
         onClose={() => setOpen(false)}
-        title={alt ? 'The lab radio' : 'Laboratory computer'}
+        title={alt ? 'The lab radio' : flow3 ? "Santa's computer" : 'Laboratory computer'}
         tone="dark"
         size={alt ? 'md' : 'lg'}
         done={phase === 'done'}
@@ -116,6 +121,15 @@ export default function Level3Clay({ onComplete }: LevelProps) {
           ) : (
             <RadioPuzzle onSolved={() => setPhase('done')} />
           )
+        ) : flow3 ? (
+          <BrowserTabs
+            solved={phase === 'done'}
+            onSolved={() => {
+              // close the browser so Pip can react
+              setPhase('done')
+              setOpen(false)
+            }}
+          />
         ) : phase === 'done' ? (
           <div className="overflow-hidden rounded-xl border-4 border-[#2B3442]">
             <FrozenLakeMap reveal />

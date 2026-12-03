@@ -135,8 +135,44 @@ const ALT_HINTS: Record<number, StageHints> = {
   },
 }
 
-export function hintFor(level: number, phase: string | undefined, alt = false): Line[] | null {
-  const stage = (alt && ALT_HINTS[level]) || CLAY_HINTS[level] || HINTS[level]
+// Flow 3 puzzles.
+const ALT3_HINTS: Record<number, StageHints> = {
+  1: {
+    default: [
+      { who: 'pip', text: 'The laptop is locked. Maybe Santa left himself a reminder somewhere close.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'A sticky note on the laptop. Read it carefully.', mood: 'thinking' },
+      { who: 'pip', text: 'Who guided the sleigh when it was too foggy to see? Search for it if you need to.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  2: {
+    default: [
+      { who: 'pip', text: 'What is that language? We should translate it.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Copy the letter into a translator, then read it slowly. Some places are warnings.', mood: 'thinking' },
+      { who: 'pip', text: 'Only one place in the letter is where Nicholas is asking Santa to come.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  3: {
+    default: [
+      { who: 'pip', text: "The computer is still on. Let's see what he was doing.", mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'He had three tabs open. Look through each one.', mood: 'thinking' },
+      { who: 'pip', text: 'The map shows where he was heading. Type that place.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+  5: {
+    default: [
+      { who: 'pip', text: 'Elina said he was typing something before he left.', mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: 'Some of the letters on the typewriter are broken. Look at which keys are gone.', mood: 'thinking' },
+      { who: 'pip', text: 'Match the broken keys to the gaps on the paper, and the sentence will make sense.', mood: 'determined' },
+    ],
+    done: solved,
+  },
+}
+
+export function hintFor(level: number, phase: string | undefined, alt = false, alt3 = false): Line[] | null {
+  const stage = (alt3 && ALT3_HINTS[level]) || (alt && ALT_HINTS[level]) || CLAY_HINTS[level] || HINTS[level]
   if (!stage) return null
   if (phase && phase in stage) return stage[phase]
   return stage.default

@@ -245,6 +245,14 @@ export default function FinalScreen({
         </motion.div>
         <PostcardModal open={postcard} onClose={() => setPostcard(false)} />
       </div>
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.9 }}
+        className="pointer-events-none absolute bottom-[max(1.4rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 text-center text-sm font-semibold text-white/85 [text-shadow:0_1px_8px_rgba(10,16,30,0.7)]"
+      >
+        ✦ Play again to solve new puzzles ✦
+      </motion.p>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

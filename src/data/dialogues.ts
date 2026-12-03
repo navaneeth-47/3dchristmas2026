@@ -38,6 +38,26 @@ export const D = {
   ],
   l3AltSignal: [{ who: 'pip', text: 'Wait. Is that the radio crackling?', mood: 'surprised', pose: 'point' }],
 
+  // Flow 3 puzzles
+  l2Alt3Intro: [
+    { who: 'pip', text: "We're looking for Santa. Have you seen him?", mood: 'worried', pose: 'wave' },
+    { who: 'postmaster', text: 'Not today. But our postman has a letter for him.', mood: 'neutral' },
+    { who: 'postman', text: "It's for Santa, but I can't read a word of it!", mood: 'worried' },
+    { who: 'pip', text: 'Can we take a look?', mood: 'happy', pose: 'point' },
+  ],
+  l2Alt3Look: [{ who: 'pip', text: 'What is that language? We should translate it.', mood: 'thinking', pose: 'think' }],
+  l3Alt3Signal: [{ who: 'pip', text: "Look, the computer is still on. Let's see what he was doing.", mood: 'surprised', pose: 'point' }],
+  l3Alt3Done: [{ who: 'pip', text: "I guess he went there. There's a monitoring station near the lake. Let's go!", mood: 'excited', pose: 'point' }],
+  l5Alt3Intro: [
+    { who: 'pip', text: 'We found this photograph at the research station.', mood: 'neutral' },
+    { who: 'elina', text: "That's my husband, Nicholas. He's missing too.", mood: 'worried' },
+    { who: 'elina', text: 'He was typing something on the old typewriter before he left.', mood: 'neutral' },
+  ],
+  l4Board: [
+    { who: 'pip', text: 'Toys disappearing. Someone stole them?', mood: 'surprised', pose: 'point' },
+    { who: 'pip', text: 'Nicholas was trying to work something out. Santa was following his messages.', mood: 'thinking', pose: 'think' },
+  ],
+
   l3Intro: [{ who: 'pip', text: "There's nobody here.", mood: 'worried' }],
   l3Signal: [{ who: 'pip', text: "Wait. What's that signal?", mood: 'surprised', pose: 'point' }],
   l3Done: [{ who: 'pip', text: "Meet by lake? There's a monitoring station near the lake. Let's go!", mood: 'excited', pose: 'point' }],

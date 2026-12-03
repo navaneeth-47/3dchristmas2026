@@ -5,6 +5,7 @@ import { InspectionModal } from '../../components/InspectionModal'
 import { useObservation } from '../../components/Toast'
 import { D } from '../../data/dialogues'
 import { LandmarkPuzzle } from '../../puzzles/LandmarkPuzzle'
+import { CorkBoard } from '../../puzzles/alt3/props'
 import { useLevelPhase } from '../../state/progress'
 import type { LevelProps } from '../types'
 
@@ -22,6 +23,8 @@ const L = {
 export default function Level4Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'explore' | 'photo' | 'inspect' | 'done'>(4, 'explore')
   const [open, setOpen] = useState(false)
+  const [boardOpen, setBoardOpen] = useState(false)
+  const [boardTalk, setBoardTalk] = useState(false)
   const [note, observe] = useObservation()
 
   const onPhoto = () => {
@@ -36,10 +39,13 @@ export default function Level4Clay({ onComplete }: LevelProps) {
         <ClayLayer label="Stove" name="l4-stove" box={L.stove} onClick={() => observe('The stove has gone cold.')} />
         <ClayLayer label="Radio" name="l4-radio" box={L.radio} onClick={() => observe('A shortwave radio. Only static now.')} />
         <ClayLayer label="Logbook" name="l4-logbook" box={L.logbook} onClick={() => observe('Ice and weather readings, written by hand.')} />
+        {/* a puzzle board: Nicholas was trying to work out who is taking the toys (same in every flow) */}
+        <CorkBoard onClick={() => setBoardOpen(true)} />
         <ClayLayer label="Framed photograph" name="l4-photo" box={L.photo} onClick={onPhoto} />
         <ClayPip mood={phase === 'done' ? 'excited' : 'thinking'} x={330} y={846} h={380} />
       </ClayRoom>
       {note}
+      {boardTalk && phase !== 'photo' && !open && <DialogueBox lines={D.l4Board} onDone={() => setBoardTalk(false)} finalLabel="Got it ›" />}
       {phase === 'photo' && (
         <DialogueBox
           lines={D.l4Photo}
@@ -50,6 +56,17 @@ export default function Level4Clay({ onComplete }: LevelProps) {
         />
       )}
       {phase === 'done' && !open && <DialogueBox lines={D.l4Done} onDone={onComplete} finalLabel="Let’s go ›" />}
+      <InspectionModal
+        open={boardOpen}
+        onClose={() => {
+          setBoardOpen(false)
+          setBoardTalk(true)
+        }}
+        title="Nicholas's investigation board"
+        size="md"
+      >
+        <img src={clayAsset('f3-cork')} alt="Corkboard with photos, notes and red string" className="mx-auto w-full max-w-[480px] drop-shadow-xl" />
+      </InspectionModal>
       <InspectionModal open={open} onClose={() => setOpen(false)} title="Family photograph" size="lg" done={phase === 'done'}>
         <LandmarkPuzzle photo={clayAsset('l4-family-photo')} onSolved={() => setPhase('done')} />
       </InspectionModal>
