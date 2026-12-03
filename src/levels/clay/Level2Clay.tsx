@@ -25,7 +25,7 @@ const L = {
 
 /** Level 2 in soft clay: same story and coordinate puzzle as the classic post office. */
 export default function Level2Clay({ onComplete }: LevelProps) {
-  const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'look' | 'done'>(2, 'intro')
+  const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'done'>(2, 'intro')
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const [note, observe] = useObservation()
@@ -66,8 +66,6 @@ export default function Level2Clay({ onComplete }: LevelProps) {
             className="clay-baked"
             onClick={() => {
               if (phase === 'intro') return observe('The postman is holding a letter.')
-              // Flow 3: Pip reacts to the language the first time the letter is opened
-              if (flow3 && phase === 'explore') return setPhase('look')
               setLetterOpen(true)
             }}
           >
@@ -79,15 +77,6 @@ export default function Level2Clay({ onComplete }: LevelProps) {
       </ClayRoom>
       {note}
       {phase === 'intro' && <DialogueBox lines={flow3 ? D.l2Alt3Intro : alt ? D.l2AltIntro : D.l2Intro} onDone={() => setPhase('explore')} />}
-      {phase === 'look' && (
-        <DialogueBox
-          lines={D.l2Alt3Look}
-          onDone={() => {
-            setPhase('explore')
-            setLetterOpen(true)
-          }}
-        />
-      )}
       {phase === 'done' && !open && !letterOpen && (
         <DialogueBox lines={alt ? D.l2AltDone : D.l2Done} onDone={onComplete} finalLabel="Let’s go ›" />
       )}

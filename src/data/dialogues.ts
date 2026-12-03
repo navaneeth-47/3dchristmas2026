@@ -45,7 +45,6 @@ export const D = {
     { who: 'postman', text: "It's for Santa, but I can't read a word of it!", mood: 'worried' },
     { who: 'pip', text: 'Can we take a look?', mood: 'happy', pose: 'point' },
   ],
-  l2Alt3Look: [{ who: 'pip', text: 'What is that language? We should translate it.', mood: 'thinking', pose: 'think' }],
   l3Alt3Signal: [{ who: 'pip', text: "Look, the computer is still on. Let's see what he was doing.", mood: 'surprised', pose: 'point' }],
   l3Alt3Done: [{ who: 'pip', text: "I guess he went there. There's a monitoring station near the lake. Let's go!", mood: 'excited', pose: 'point' }],
   l5Alt3Intro: [
