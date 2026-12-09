@@ -25,7 +25,7 @@ const L = {
   tree: { x: 1214, y: 12, w: 322, h: 650 },
 }
 
-/** Level 5 in soft clay: Elina holds out Nicholas’s note; same cipher puzzle as the classic level. */
+/** Level 5 in soft clay: Elina holds out Nicholas’s note, which holds the cipher puzzle. */
 export default function Level5Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'intro' | 'note' | 'done'>(5, 'intro')
   const [open, setOpen] = useState(false)

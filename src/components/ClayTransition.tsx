@@ -65,7 +65,7 @@ function SnowSpray({ x, y, size }: { x: number; y: number; size: number }) {
   )
 }
 
-/** The journey between levels in the soft clay style. Same timing and text as the classic screen. */
+/** The journey between levels in the soft clay style. */
 export default function ClayTransition({ arrival, onDone }: { arrival: Arrival; onDone: () => void }) {
   const [loaded, setLoaded] = useState(false)
   const [ready, setReady] = useState(false)

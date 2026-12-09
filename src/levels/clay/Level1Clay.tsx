@@ -30,11 +30,11 @@ const [board, tag] = ALT_PROPS[1]
 const ALT = { board, tag }
 
 /**
- * Level 1 in the soft clay 3D style. Same story, phases and puzzle as the classic level;
- * the scene is one clay room render with five of its objects made clickable in place.
+ * Level 1 in the soft clay 3D style. The scene is one clay room render with five of its objects
+ * made clickable in place.
  */
 export default function Level1Clay({ onComplete }: LevelProps) {
-  // Shares its saved phase with the classic level, so switching styles keeps your place.
+  // The saved phase is kept per level, so a reload keeps your place.
   const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'done'>(1, 'intro')
   const [open, setOpen] = useState(false)
   const [note, observe] = useObservation()

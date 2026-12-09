@@ -139,7 +139,7 @@ function useCompositeUrl(svgRef: RefObject<SVGSVGElement | null>, enabled = true
 
 /**
  * `photo` swaps in a ready-made photograph (the 3D version’s clay family at Santa Claus Village);
- * by default the classic family is composited over the real photo.
+ * by default the drawn family is composited over the real photo.
  */
 export function LandmarkPuzzle({ onSolved, photo, solved = false }: { onSolved: () => void; photo?: string; solved?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null)

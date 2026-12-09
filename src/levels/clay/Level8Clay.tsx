@@ -34,7 +34,7 @@ preloadClay([
   'pip-pointing',
 ])
 
-// 'lockdown' is the classic version’s step; it stays in the type so shared saves still load.
+// 'lockdown' was a step in the game’s earlier 2D version; it stays in the type so old saves still load.
 type Phase = 'intro' | 'explore' | 'unlocked' | 'freeing' | 'rescue' | 'lockdown' | 'caught'
 
 const W = {
@@ -51,12 +51,12 @@ export default function Level8Clay({ onComplete }: LevelProps) {
   const [modal, setModal] = useState<'keypad' | 'calendar' | null>(null)
   const [note, observe] = useObservation()
 
-  // Same automatic story beats as the classic level.
+  // The automatic story beats.
   useEffect(() => {
     let t: number | undefined
     // Closing the keypad after the right PIN goes straight into the office.
     if (phase === 'unlocked' && modal === null) setPhase('freeing')
-    // A save from the old classic version can stop at its lockdown step; the 3D story has the police instead.
+    // A save from the earlier 2D version can stop at its lockdown step; the 3D story has the police instead.
     else if (phase === 'lockdown') setPhase('caught')
     else if (phase === 'caught') {
       playSfx('beep')

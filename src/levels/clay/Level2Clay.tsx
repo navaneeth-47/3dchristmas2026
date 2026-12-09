@@ -23,7 +23,7 @@ const L = {
   window: { x: 0, y: 70, w: 378, h: 416 },
 }
 
-/** Level 2 in soft clay: same story and coordinate puzzle as the classic post office. */
+/** Level 2 in soft clay: the post office and its coordinate puzzle. */
 export default function Level2Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'intro' | 'explore' | 'done'>(2, 'intro')
   const [open, setOpen] = useState(false)

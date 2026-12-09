@@ -19,7 +19,7 @@ const L = {
   logbook: { x: 1158, y: 380, w: 124, h: 60 },
 }
 
-/** Level 4 in soft clay: same photograph puzzle as the classic monitoring station. */
+/** Level 4 in soft clay: the monitoring station and its photograph puzzle. */
 export default function Level4Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'explore' | 'photo' | 'inspect' | 'done'>(4, 'explore')
   const [open, setOpen] = useState(false)

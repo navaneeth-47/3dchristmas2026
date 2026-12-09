@@ -37,7 +37,7 @@ const ASPECT = {
 
 const SNOW = [{ x: 0, y: 0, w: 1600, h: 900, count: 150, size: 5 }]
 
-/** The ending in the soft clay style: same story beats and dialogue as the classic ending. */
+/** The ending in the soft clay style. */
 export default function ClayEnding({ onDone }: { onDone: () => void }) {
   const [scene, setScene] = useState(0)
 

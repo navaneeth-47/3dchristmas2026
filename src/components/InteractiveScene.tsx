@@ -157,7 +157,7 @@ export function Hotspot({
   hit?: [number, number, number, number]
   disabled?: boolean
   sound?: boolean
-  /** Hover/focus style: the classic gentle lift, or the clay world’s glow. */
+  /** Hover/focus style: a gentle lift, or the clay world’s glow. */
   className?: string
   /** A hidden find (a Catalyst logo): clickable, but left out of the Tab order so Tab doesn’t point it out. */
   hidden?: boolean
