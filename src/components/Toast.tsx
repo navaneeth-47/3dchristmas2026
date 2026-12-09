@@ -15,7 +15,9 @@ export function useObservation() {
   }, [])
 
   const node = (
-    <div className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-20 flex justify-center px-4">
+    // One grid cell for every caption: a new one fades in exactly where the old one fades out,
+    // instead of the two sitting side by side (and drifting sideways on repeated clicks).
+    <div className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-20 grid justify-items-center px-4">
       <AnimatePresence>
         {text && (
           <motion.div
@@ -23,7 +25,7 @@ export function useObservation() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="speech-panel rounded-full px-5 py-2 font-display text-base font-medium text-navy"
+            className="speech-panel col-start-1 row-start-1 rounded-full px-5 py-2 font-display text-base font-medium text-navy"
           >
             {text}
           </motion.div>

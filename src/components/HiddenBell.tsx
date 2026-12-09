@@ -212,7 +212,7 @@ export function BellToast() {
     return () => clearTimeout(t)
   }, [msg])
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[4.75rem] z-[60] flex justify-center px-4" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 top-[4.75rem] z-[60] grid justify-items-center px-4" aria-live="polite">
       <AnimatePresence>
         {msg && (
           <motion.div
@@ -220,7 +220,7 @@ export function BellToast() {
             initial={{ opacity: 0, y: -12, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8 }}
-            className="speech-panel flex items-center gap-3 rounded-full py-2 pr-5 pl-3"
+            className="speech-panel col-start-1 row-start-1 flex items-center gap-3 rounded-full py-2 pr-5 pl-3"
           >
             <BellArt size={34} />
             <p className="font-display text-base font-semibold text-navy">

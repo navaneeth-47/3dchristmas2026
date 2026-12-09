@@ -36,7 +36,7 @@ export function PipQuip() {
   }, [quip])
 
   return (
-    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[60]" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[60] grid items-end" aria-live="polite">
       <AnimatePresence>
         {quip && (
           <motion.div
@@ -45,7 +45,7 @@ export function PipQuip() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-            className="speech-panel flex max-w-sm items-center gap-3 rounded-[1.4rem] p-2.5 pr-5"
+            className="speech-panel col-start-1 row-start-1 flex max-w-sm items-center gap-3 rounded-[1.4rem] p-2.5 pr-5"
           >
             <div className="shrink-0 rounded-full bg-gradient-to-b from-gold/70 to-gold/20 p-[3px]">
               <Portrait who="pip" size={44} mood="surprised" />
