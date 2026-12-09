@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- PNG icons for apps that can't show SVG (chat apps, forums, iPhone home screen). -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#24354B" />
     <meta name="description" content="Santa is missing! Join Pip the elf and find him before Christmas." />
     <title>The Last Light of Christmas</title>
-    <!-- Link preview (forum, chat, social). The image is the title screen at 1200×630. -->
+    <!-- Link preview (forum, chat, social). The first image is the wide card (title screen, 1200×630);
+         the second is a square thumbnail for apps that show a small square instead. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://christmas2026.onslate.in/" />
     <meta property="og:title" content="Find Santa before Christmas" />
@@ -16,7 +21,14 @@
     <meta property="og:image" content="https://christmas2026.onslate.in/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:alt" content="The Last Light of Christmas: Pip the elf in Santa’s snowy village" />
+    <meta property="og:image" content="https://christmas2026.onslate.in/og-thumb.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
+    <meta property="og:image:alt" content="The Last Light of Christmas: Pip the elf in Santa’s snowy village" />
+    <link rel="image_src" href="https://christmas2026.onslate.in/og-thumb.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Find Santa before Christmas" />
     <meta name="twitter:description" content="Santa is missing! Solve eight puzzles with Pip the elf and find him in time. A Christmas game from the Catalyst team." />
