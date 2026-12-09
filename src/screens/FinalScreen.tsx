@@ -56,7 +56,7 @@ export default function FinalScreen({
   const logos = (progress.logos ?? []).length
   // Rooms stay open to revisit while anything is still hidden: a bell or a Catalyst logo.
   const allLogos = logos >= LOGO_TOTAL
-  // Santa's postcard unlocks only when every golden bell AND every Catalyst logo is found.
+  // Santa’s postcard unlocks only when every golden bell AND every Catalyst logo is found.
   const allFound = allBells && allLogos
   // The first room that still hides a bell or a logo (where "Find easter eggs" starts).
   const ROOM_EGGS: Record<number, { bell?: string; logo?: string }> = {
@@ -77,6 +77,7 @@ export default function FinalScreen({
   const [postcard, setPostcard] = useState(false)
   const [nudge, setNudge] = useState(0) // a tap on a locked pill shakes the unlock message
   const [saving, setSaving] = useState(false)
+  const [cardFailed, setCardFailed] = useState(false)
   return (
     <div className="relative h-full overflow-hidden bg-navy-deep">
       {/* Christmas saved: Santa and Pip celebrate in the twinkling village. */}
@@ -175,7 +176,7 @@ export default function FinalScreen({
             Play Again
           </button>
         </motion.div>
-        {/* Two matching pills: the secret gift (Santa's postcard, unlocked by every bell and logo) and the Catalyst logos. */}
+        {/* Two matching pills: the secret gift (Santa’s postcard, unlocked by every bell and logo) and the Catalyst logos. */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -221,23 +222,33 @@ export default function FinalScreen({
             </button>
           </div>
           {allFound ? (
-            /* everything found: Santa's card, one click to save it */
-            <button
-              type="button"
-              className="btn btn-green mt-3 gap-2 px-7 py-3 text-base"
-              disabled={saving}
-              onClick={async () => {
-                playSfx('pop')
-                setSaving(true)
-                try {
-                  await downloadPostcard()
-                } finally {
-                  setSaving(false)
-                }
-              }}
-            >
-              {saving ? 'Preparing your card…' : '⬇ Download Santa’s card'}
-            </button>
+            /* everything found: Santa’s card, one click to save it */
+            <>
+              <button
+                type="button"
+                className="btn btn-green mt-3 gap-2 px-7 py-3 text-base"
+                disabled={saving}
+                onClick={async () => {
+                  playSfx('pop')
+                  setSaving(true)
+                  setCardFailed(false)
+                  try {
+                    await downloadPostcard()
+                  } catch {
+                    setCardFailed(true)
+                  } finally {
+                    setSaving(false)
+                  }
+                }}
+              >
+                {saving ? 'Preparing your card…' : cardFailed ? '↻ Try again' : '⬇ Download Santa’s card'}
+              </button>
+              {cardFailed && (
+                <p role="alert" className="mt-2 text-sm font-semibold text-xred">
+                  Couldn’t make the card. Please check your connection and try again.
+                </p>
+              )}
+            </>
           ) : (
             /* something is still hidden: how to unlock the gift */
             <motion.p

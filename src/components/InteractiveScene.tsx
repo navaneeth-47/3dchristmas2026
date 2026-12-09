@@ -94,7 +94,7 @@ export function InteractiveScene({
           {fill &&
             !panning &&
             [-1, 1].map((side) => (
-              // The backdrop's outermost strip, stretched outward, blurred and faded: the room carries on
+              // The backdrop’s outermost strip, stretched outward, blurred and faded: the room carries on
               // softly into any side space without repeating its objects.
               <div
                 key={side}
@@ -119,7 +119,7 @@ export function InteractiveScene({
                 />
               </div>
             ))}
-          <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} width={w} height={h} role="img" aria-label={label} className="block select-none">
+          <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} width={w} height={h} role="group" aria-label={label} className="block select-none">
             {children}
           </svg>
           <div className="scene-vignette" aria-hidden />
@@ -148,6 +148,7 @@ export function Hotspot({
   disabled = false,
   sound = true,
   className = 'hotspot',
+  hidden = false,
 }: {
   label: string
   onClick: () => void
@@ -156,8 +157,10 @@ export function Hotspot({
   hit?: [number, number, number, number]
   disabled?: boolean
   sound?: boolean
-  /** Hover/focus style: the classic gentle lift, or the clay world's glow. */
+  /** Hover/focus style: the classic gentle lift, or the clay world’s glow. */
   className?: string
+  /** A hidden find (a Catalyst logo): clickable, but left out of the Tab order so Tab doesn’t point it out. */
+  hidden?: boolean
 }) {
   if (disabled) return <g>{children}</g>
   const activate = () => {
@@ -168,7 +171,7 @@ export function Hotspot({
     <g
       className={className}
       role="button"
-      tabIndex={0}
+      tabIndex={hidden ? -1 : 0}
       aria-label={label}
       onClick={activate}
       onKeyDown={(e: KeyboardEvent) => {

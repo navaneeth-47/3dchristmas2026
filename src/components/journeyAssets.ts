@@ -77,5 +77,5 @@ export function loadClayImage(name: string): Promise<void> {
   return p
 }
 
-/** Warms up a journey's pictures so the screen can appear complete, all at once. */
+/** Warms up a journey’s pictures so the screen can appear complete, all at once. */
 export const preloadJourney = (a: Arrival) => Promise.all(journeyImages(a).map(loadClayImage)).then(() => undefined)

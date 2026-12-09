@@ -36,7 +36,7 @@ export const STORY_PAGES: StoryPage[] = [
     ],
   },
   {
-    heading: 'Christmas Saved',
+    heading: 'Christmas Saved!',
     lines: [
       'Pip and the detective followed the clues and found the warehouse.',
       'They rescued Santa, caught the thieves, and recovered the presents.',

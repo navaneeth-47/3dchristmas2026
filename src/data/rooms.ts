@@ -5,17 +5,17 @@ type BellProps = ComponentProps<typeof HiddenBell>
 type Decor = { name: string; x: number; y: number; h: number; aspect: number }
 
 /**
- * Each level's room as it looks once its puzzle is solved: the room picture, its backdrop colour,
- * free-standing props that aren't part of the picture, and the hidden golden bell (if any).
+ * Each level’s room as it looks once its puzzle is solved: the room picture, its backdrop colour,
+ * free-standing props that aren’t part of the picture, and the hidden golden bell (if any).
  * Shared by the levels and by "revisit" mode, so a revisited room matches the level exactly.
  * Bell positions use room-render units (1536 wide); see HiddenBell.
  */
 export const ROOMS: Record<number, { room: string; label: string; bg: string; decor?: Decor[]; bell?: BellProps }> = {
   1: {
     room: 'l1-room',
-    label: "Santa's workshop",
+    label: "Santa’s workshop",
     bg: '#a8693f',
-    // tucked behind Santa's mug on the desk
+    // tucked behind Santa’s mug on the desk
     bell: {
       id: 'l1',
       x: 927,
@@ -51,7 +51,7 @@ export const ROOMS: Record<number, { room: string; label: string; bg: string; de
   4: { room: 'l4-room', label: 'Frozen lake monitoring station', bg: '#b98a63' },
   5: {
     room: 'l5-room',
-    label: "Professor Nicholas's family home",
+    label: "Professor Nicholas’s family home",
     bg: '#c79a6e',
     // among the gold baubles on the tree
     bell: { id: 'l5', x: 1411, y: 420, size: 25, tint: '#5a4a2c', tintStrength: 0.18 },
@@ -77,7 +77,7 @@ export const ROOMS: Record<number, { room: string; label: string; bg: string; de
     room: 'l8-warehouse',
     label: 'North Star Warehouse',
     bg: '#4a5672',
-    // half hidden behind the forklift's rear wheel
+    // half hidden behind the forklift’s rear wheel
     bell: {
       id: 'l8',
       x: 1133,
@@ -115,12 +115,12 @@ export const ALT_PROPS: Record<number, AltProp[]> = {
 export const ROOMS_F3: Record<number, (typeof ROOMS)[number]> = {
   5: {
     room: 'l5-room-f3',
-    label: "Professor Nicholas's family home",
+    label: "Professor Nicholas’s family home",
     bg: '#c79a6e',
     // among the dark boughs low on the tree
     bell: { id: 'l5', x: 1404, y: 606, size: 58, tint: '#5a4a2c', tintStrength: 0.04 },
   },
 }
 
-/** Where the logo on Elina's sweater is in the Flow 3 Level 5 picture (scene units). */
+/** Where the logo on Elina’s sweater is in the Flow 3 Level 5 picture (scene units). */
 export const SHIRT_LOGO_F3 = { x: 1243, y: 328, w: 28, h: 32 }

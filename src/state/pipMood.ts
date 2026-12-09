@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Mood, PipPose } from '../art/characters'
 
-// While Pip is speaking, the scene's Pip mirrors the expression of the current line.
+// While Pip is speaking, the scene’s Pip mirrors the expression of the current line.
 type PipLine = { mood?: Mood; pose?: PipPose } | null
 
 let current: PipLine = null

@@ -8,7 +8,7 @@ export function reloadFresh() {
   window.location.replace(`${window.location.pathname}?${PARAM}=${Date.now()}${window.location.hash}`)
 }
 
-/** True right after a fresh reload, so a file that is still missing doesn't reload the page in a loop. */
+/** True right after a fresh reload, so a file that is still missing doesn’t reload the page in a loop. */
 export const justReloaded = new URLSearchParams(window.location.search).has(PARAM)
 
 if (justReloaded) {

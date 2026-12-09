@@ -17,7 +17,7 @@ export interface Light {
   kind?: 'twinkle' | 'blink' | 'flicker' | 'pulse' | 'steady'
   /** Seconds per cycle. */
   speed?: number
-  /** Offset so neighbouring lights don't move in step. */
+  /** Offset so neighbouring lights don’t move in step. */
   phase?: number
   /** Peak opacity. */
   strength?: number
@@ -159,9 +159,11 @@ export function ClayFX({
       return { g, r }
     })
 
+    let draw = () => {}
     const resize = () => {
       const { width, height } = el.getBoundingClientRect()
       renderer.setSize(Math.max(1, width), Math.max(1, height), false)
+      draw()
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -176,7 +178,11 @@ export function ClayFX({
       for (const { g, r } of sweeps) g.rotation.z = t * (r.speed ?? 1.6)
       renderer.render(scene, camera)
     }
-    renderer.setAnimationLoop(frame)
+    // Reduced motion: draw one still frame (again on resize) instead of rendering every frame.
+    if (still) {
+      draw = frame
+      frame()
+    } else renderer.setAnimationLoop(frame)
 
     return () => {
       renderer.setAnimationLoop(null)
@@ -192,7 +198,7 @@ export function ClayFX({
       renderer.forceContextLoss()
       el.removeChild(renderer.domElement)
     }
-    // The effect layout is fixed for a scene; rebuild only if the scene's set changes.
+    // The effect layout is fixed for a scene; rebuild only if the scene’s set changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify({ lights, radar, space })])
 

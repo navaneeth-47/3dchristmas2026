@@ -1,8 +1,8 @@
 import type { Line } from '../components/DialogueBox'
 
-// Pip's help for each stage, shown by the hint button. Hints are gentle nudges: they never name
-// the clue's exact spot, the method step by step, or an answer.
-// Keyed by level, then by the level's saved phase; `default` covers any phase not listed.
+// Pip’s help for each stage, shown by the hint button. Hints are gentle nudges: they never name
+// the clue’s exact spot, the method step by step, or an answer.
+// Keyed by level, then by the level’s saved phase; `default` covers any phase not listed.
 // A phase mapped to null has no hint (the story is playing out on its own).
 type StageHints = { default: Line[] } & Record<string, Line[] | null>
 
@@ -77,21 +77,24 @@ export const HINTS: Record<number, StageHints> = {
   },
 }
 
-// 3D version: footage and truck lookup share the security room (Level 7); the factory ends at its camera.
+// 3D version: Level 6 crosses the factory to the security room and sorts the footage there;
+// Level 7 looks the truck up in the same room.
+const footageHints: Line[] = [
+  { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
+  { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
+]
 const CLAY_HINTS: Record<number, StageHints> = {
   6: {
     default: [
       { who: 'pip', text: 'Someone has been here recently. Look around.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'Cameras remember what people forget.', mood: 'thinking' },
+      { who: 'pip', text: 'That computer is hooked up to the security camera.', mood: 'thinking' },
     ],
+    room: footageHints,
+    footage: footageHints,
     done: solved,
   },
   7: {
     default: [
-      { who: 'pip', text: 'The recordings are all jumbled up on the computer.', mood: 'thinking', pose: 'think' },
-      { who: 'pip', text: 'A story only makes sense when it’s told in order.', mood: 'thinking' },
-    ],
-    explore: [
       { who: 'pip', text: 'The big screen shows the truck now. Every truck carries its name somewhere.', mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'Details like that could be looked up on the computer.', mood: 'thinking' },
     ],
@@ -155,7 +158,7 @@ const ALT3_HINTS: Record<number, StageHints> = {
   },
   3: {
     default: [
-      { who: 'pip', text: "The computer is still on. Let's see what he was doing.", mood: 'thinking', pose: 'think' },
+      { who: 'pip', text: "The computer is still on. Let’s see what he was doing.", mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'He had three tabs open. Look through each one.', mood: 'thinking' },
       { who: 'pip', text: 'The map shows where he was heading. Type that place.', mood: 'determined' },
     ],

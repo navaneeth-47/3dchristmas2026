@@ -7,7 +7,7 @@ import { useProgress } from '../state/progress'
 import { DialogueBox } from './DialogueBox'
 
 /**
- * Bottom-right hint button for a stage. It replays Pip's help for the stage's current step from
+ * Bottom-right hint button for a stage. It replays Pip’s help for the stage’s current step from
  * the first line, above any open puzzle popup. Hidden while story dialogue is playing.
  */
 export function HintButton({ level }: { level: number }) {

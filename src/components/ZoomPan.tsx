@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 
 /**
- * Zoomable, pannable viewer: mouse wheel, pinch, drag, and +/− buttons.
- * Content is laid out at the container's full width with the given aspect ratio.
+ * Zoomable, pannable viewer: Ctrl/⌘ + wheel (and trackpad pinch), touch pinch, drag, and +/− buttons.
+ * A plain wheel scrolls the page as usual, so a tall popup can still be scrolled past the picture.
+ * Content is laid out at the container’s full width with the given aspect ratio.
  */
 export function ZoomPan({
   children,
@@ -49,7 +50,7 @@ export function ZoomPan({
     return [clientX - r.left - r.width / 2, clientY - r.top - r.height / 2] as const
   }
 
-  // Native, non-passive wheel listener so zooming doesn't also scroll the page.
+  // Native, non-passive wheel listener so zooming doesn’t also scroll the page.
   const zoomRef = useRef(zoomAt)
   useEffect(() => {
     zoomRef.current = zoomAt
@@ -58,6 +59,8 @@ export function ZoomPan({
     const el = box.current
     if (!el) return
     const onWheel = (e: globalThis.WheelEvent) => {
+      // trackpad pinch arrives as a wheel event with ctrlKey set
+      if (!e.ctrlKey && !e.metaKey) return
       e.preventDefault()
       const r = el.getBoundingClientRect()
       zoomRef.current(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
@@ -131,7 +134,7 @@ export function ZoomPan({
       </div>
       {view.z === 1 && (
         <div className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/50 px-3 py-1 text-xs font-bold text-white">
-          Pinch, scroll or tap + to zoom
+          Pinch, Ctrl + scroll, or + to zoom
         </div>
       )}
     </div>

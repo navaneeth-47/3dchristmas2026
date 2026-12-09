@@ -7,7 +7,7 @@ let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let musicGain: GainNode | null = null
 let muted = false
-let musicWanted = true
+let musicWanted = false // music is off until the player turns it on
 let musicTimer: number | null = null
 
 function audio() {

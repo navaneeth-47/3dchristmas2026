@@ -13,7 +13,8 @@ export function isPlate(v: string) {
 }
 export function isCompany(v: string) {
   const n = normalize(v)
-  return n.startsWith('northstar') && (n === 'northstar' || n.startsWith('northstarlogistic'))
+  // the full name, or the initials stamped on the delivery records ("N.S.L.")
+  return (n.startsWith('northstar') && (n === 'northstar' || n.startsWith('northstarlogistic'))) || n === 'nsl' || n === 'nsllogistics'
 }
 
 function ResultCard() {
@@ -53,8 +54,9 @@ function ResultCard() {
 
 /** The fictional lookup site, shown inside a browser window on the security-room computer. */
 function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boolean }) {
-  const [plate, setPlate] = useState('')
-  const [company, setCompany] = useState('')
+  // once solved, reopening shows the details that were found
+  const [plate, setPlate] = useState(found ? 'NP-4827' : '')
+  const [company, setCompany] = useState(found ? 'North Star Logistics' : '')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [shake, setShake] = useState(0)
@@ -112,6 +114,8 @@ function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boo
               onChange={(e) => setPlate(e.target.value)}
               placeholder="e.g. AB-1234"
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
               spellCheck={false}
               disabled={found}
             />
@@ -124,6 +128,8 @@ function FindLogisticsSite({ onFound, found }: { onFound: () => void; found: boo
               onChange={(e) => setCompany(e.target.value)}
               placeholder="Company name"
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
               spellCheck={false}
               disabled={found}
             />

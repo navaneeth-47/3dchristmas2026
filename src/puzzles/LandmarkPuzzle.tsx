@@ -7,17 +7,9 @@ export const PHOTO_SRC = `${import.meta.env.BASE_URL}images/santa-claus-village-
 const PW = 1280
 const PH = 853
 
-const ACCEPTED = [
-  'santaclausvillage',
-  'santaclausevillage',
-  'santasvillage',
-  'santavillage',
-  'rovaniemi',
-  'joulupukinpajakyla',
-  'santaclausholidayvillage',
-  'napapiiri',
-  'arcticcircle',
-]
+// Only the village itself: the town (Rovaniemi) and the Arctic Circle were level 1's answer, so typing
+// them would skip the image search.
+const ACCEPTED = ['santaclausvillage', 'santaclausevillage', 'santasvillage', 'santavillage', 'joulupukinpajakyla', 'santaclausholidayvillage']
 
 export function isPhotoPlace(value: string) {
   const v = normalize(value)
@@ -146,10 +138,10 @@ function useCompositeUrl(svgRef: RefObject<SVGSVGElement | null>, enabled = true
 }
 
 /**
- * `photo` swaps in a ready-made photograph (the 3D version's clay family at Santa Claus Village);
+ * `photo` swaps in a ready-made photograph (the 3D version’s clay family at Santa Claus Village);
  * by default the classic family is composited over the real photo.
  */
-export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; photo?: string }) {
+export function LandmarkPuzzle({ onSolved, photo, solved = false }: { onSolved: () => void; photo?: string; solved?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const composite = useCompositeUrl(svgRef, !photo)
   const url = photo ?? composite
@@ -190,14 +182,22 @@ export function LandmarkPuzzle({ onSolved, photo }: { onSolved: () => void; phot
         <span className="self-center text-sm text-navy/60">Tip: image search tools can recognise places.</span>
       </div>
       <div className="mt-4">
+        {solved ? (
+          <div className="rounded-2xl bg-evergreen p-4 text-center text-white shadow-lg">
+            <div className="text-xs font-bold tracking-[0.25em] text-white/80 uppercase">Photo taken at</div>
+            <div className="font-display text-2xl font-bold tracking-wide">SANTA CLAUS VILLAGE</div>
+            <div className="text-sm text-white/85">Rovaniemi, Finland</div>
+          </div>
+        ) : (
         <AnswerForm
           label="Where was this photo taken?"
           placeholder="Name the place"
           check={isPhotoPlace}
           onCorrect={onSolved}
-          wrongText="That doesn't look like the place in the photo."
-          successText="That's the place!"
+          wrongText="That doesn’t look like the place in the photo."
+          successText="That’s the place!"
         />
+        )}
       </div>
     </div>
   )

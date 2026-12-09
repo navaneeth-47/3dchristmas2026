@@ -1,5 +1,5 @@
 /** Level 3's lab computer when no message is on it (shared by the level and its revisit). */
-// The monitor's glass inside the computer layer, in scene units.
+// The monitor’s glass inside the computer layer, in scene units.
 const SCREEN = { x: 753, y: 352, w: 197, h: 91 }
 
 /** A quiet lab monitoring screen: a slow wave and a blinking cursor, no message. */

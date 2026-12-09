@@ -15,7 +15,7 @@ import { useProgress } from '../state/progress'
 
 /**
  * Revisiting a solved level: the empty room only, with no dialogue, puzzle or hint, so the player
- * can look around for its hidden golden bell. Reached from the progress lights or a level's back
+ * can look around for its hidden golden bell. Reached from the progress lights or a level’s back
  * button; the arrows step between solved rooms.
  */
 export default function RevisitRoom({
@@ -129,7 +129,7 @@ export default function RevisitRoom({
           {note}
         </motion.p>
       </main>
-      <InspectionModal open={browser} onClose={() => setBrowser(false)} title="Security computer" size="lg">
+      <InspectionModal open={browser} onClose={() => setBrowser(false)} title="Security room computer" size="lg">
         <CatalystSlateBrowser />
       </InspectionModal>
     </div>

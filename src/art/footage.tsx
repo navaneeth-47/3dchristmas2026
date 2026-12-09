@@ -106,7 +106,7 @@ function Motion({ x, streaks = true }: { x: number; streaks?: boolean }) {
 }
 
 /**
- * CAM 02 over the factory's loading bay. Each still shows exactly what its caption says;
+ * CAM 02 over the factory’s loading bay. Each still shows exactly what its caption says;
  * the open loading-bay door is on the right (around x 424–480).
  */
 function ClayYardScene({ index }: { index: number }) {

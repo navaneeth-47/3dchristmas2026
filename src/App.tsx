@@ -50,7 +50,7 @@ type Screen =
   | { name: 'transition'; level: number }
   | { name: 'ending' }
   | { name: 'final' }
-  | { name: 'story' }
+  | { name: 'story'; back: 'menu' | 'final' }
   | { name: 'credits' }
   | { name: 'revisit'; level: number; back: 'level' | 'final' }
 
@@ -68,8 +68,9 @@ function Game() {
   const level = Math.min(progress.currentLevel, 8)
   // If the game was reset (Play Again here or in another tab), never stay inside the old game.
   useEffect(() => {
-    if (!progress.started && screen.name !== 'menu' && screen.name !== 'credits') setScreen({ name: 'menu' })
-  }, [progress.started, screen.name])
+    if (!progress.started && screen.name !== 'menu' && screen.name !== 'credits' && !(screen.name === 'story' && screen.back === 'menu'))
+      setScreen({ name: 'menu' })
+  }, [progress.started, screen])
   useEffect(() => {
     // On the title screen, quietly fetch the level the player will start in (code and pictures)
     // and the three.js effects, once the title picture has had its head start.
@@ -82,7 +83,7 @@ function Game() {
   }, [screen.name, level])
 
   useEffect(() => {
-    // Warm up the next chunk so the journey doesn't wait on the network.
+    // Warm up the next chunk so the journey doesn’t wait on the network.
     if (screen.name === 'level' && level < 8) {
       void LEVEL_LOADERS[level + 1]()
       // The journey screen and its pictures too, so it appears complete the moment the level ends.
@@ -93,13 +94,10 @@ function Game() {
     if (screen.name === 'level' && level === 8) void import('./screens/clay/ClayEnding')
   }, [screen.name, level])
 
-  // The leaderboard clock: runs while the player is in the game (levels, journeys, revisits) and
-  // pauses on the main menu. It keeps running in a background tab, since some clues are looked up
-  // in other tabs.
-  const clockOn =
-    progress.timed &&
-    progress.finalMs == null &&
-    (screen.name === 'level' || screen.name === 'transition' || (screen.name === 'revisit' && screen.back === 'level'))
+  // The leaderboard clock: runs from Start Investigation until Santa is safe, on every screen
+  // including the main menu (a pause there would let a puzzle be worked out off the clock). It keeps
+  // running in a background tab, since some clues are looked up in other tabs.
+  const clockOn = progress.timed && progress.started && progress.finalMs == null
   useEffect(() => {
     if (!clockOn) return
     startClock()
@@ -200,10 +198,10 @@ function Game() {
         {screen.name === 'menu' && (
           <StartScreen
             hasSave={progress.started}
-            storyUnlocked={progress.gameComplete /* only once this playthrough is solved */}
+            storyUnlocked={progress.storyUnlocked /* kept across replays once the game has been finished */}
             onStart={startNew}
             onContinue={continueGame}
-            onStory={() => setScreen({ name: 'story' })}
+            onStory={() => setScreen({ name: 'story', back: 'menu' })}
             onCredits={() => setScreen({ name: 'credits' })}
           />
         )}
@@ -237,14 +235,16 @@ function Game() {
         {screen.name === 'final' && (
           <FinalScreen
             onRevisit={(l) => setScreen({ name: 'revisit', level: l, back: 'final' })}
-            onStory={() => setScreen({ name: 'story' })}
+            onStory={() => setScreen({ name: 'story', back: 'final' })}
             onPlayAgain={() => {
               resetGame()
               setScreen({ name: 'menu' })
             }}
           />
         )}
-        {screen.name === 'story' && <Storybook onBack={() => setScreen({ name: 'final' })} />}
+        {screen.name === 'story' && (
+          <Storybook onBack={() => setScreen(screen.back === 'final' ? { name: 'final' } : { name: 'menu' })} backLabel={screen.back === 'final' ? 'Back to the ending' : 'Back to the menu'} />
+        )}
         {screen.name === 'credits' && <Credits onBack={() => setScreen({ name: 'menu' })} />}
         {screen.name === 'revisit' && (
           <RevisitRoom

@@ -66,7 +66,11 @@ export function LeaderboardModal({ open, onClose }: { open: boolean; onClose: ()
   const you = board?.you
   // Equal times share a rank (1, 2, 3, 3, 5…), matching the rank the server gives each player.
   const ranked = (board?.top ?? []).map((e, _i, all) => ({ ...e, rank: all.findIndex((o) => o.timeMs === e.timeMs) + 1 }))
-  const youIndex = you ? ranked.findIndex((e) => e.rank === you.rank && e.timeMs === you.timeMs && e.name === you.name) : -1
+  // The server marks the player’s own row. (Before it did, the row was matched on rank, time and name,
+  // which could miss on tied times and show the player twice.)
+  const marked = ranked.findIndex((e) => e.you)
+  const youIndex =
+    marked >= 0 ? marked : you ? ranked.findIndex((e) => e.rank === you.rank && e.timeMs === you.timeMs && e.name === you.name) : -1
   const playing = progress.timed && progress.finalMs == null && progress.started
   // The clock lives outside React state, so tick the display here while the popup is open.
   const [now, setNow] = useState(clockMs)
@@ -113,8 +117,8 @@ export function LeaderboardModal({ open, onClose }: { open: boolean; onClose: ()
       )}
       <p className="mt-3 text-center text-xs text-navy/55">
         {playing
-          ? `Your clock: ${formatTime(now)}. It runs from Start Investigation until Santa is safe, and pauses on the main menu.`
-          : 'The clock runs from Start Investigation until Santa is safe, and pauses on the main menu.'}
+          ? `Your clock: ${formatTime(now)}. It runs from Start Investigation until Santa is safe, menu included.`
+          : 'The clock runs from Start Investigation until Santa is safe, menu included.'}
       </p>
     </InspectionModal>
   )

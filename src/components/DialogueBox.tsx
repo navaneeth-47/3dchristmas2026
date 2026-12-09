@@ -2,15 +2,16 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Portrait, speakerName, type Mood, type PipPose, type Speaker } from '../art/characters'
 import { playSfx } from '../audio/sound'
+import { modalStack } from '../state/modalStack'
 import { dialogueLayer } from '../state/dialogueLayer'
 import { setPipLine } from '../state/pipMood'
 
 export interface Line {
   who: Speaker
   text: string
-  /** Expression for the speaker's portrait (and for Pip in the scene). */
+  /** Expression for the speaker’s portrait (and for Pip in the scene). */
   mood?: Mood
-  /** Pip's pose in the scene while he says this line. */
+  /** Pip’s pose in the scene while he says this line. */
   pose?: PipPose
 }
 
@@ -66,8 +67,8 @@ export function DialogueBox({
       // Focused buttons and inputs handle these keys themselves.
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return
-      // While a hint is open, only the hint dialogue listens.
-      if (layer === 'story' && dialogueLayer.get().hint) return
+      // While a hint is open, only the hint dialogue listens; a story dialogue behind a popup doesn’t either.
+      if (layer === 'story' && (dialogueLayer.get().hint || modalStack.anyOpen())) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         advance()
@@ -105,7 +106,7 @@ export function DialogueBox({
               <span className="invisible">{line.text.slice(shown)}</span>
             </p>
           </div>
-          {/* an always-visible action pill, so it's clear the panel moves the conversation on */}
+          {/* an always-visible action pill, so it’s clear the panel moves the conversation on */}
           <span
             className={`dialogue-next self-end shrink-0 rounded-full px-4 py-2 font-display text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition ${
               typing ? 'opacity-60' : 'opacity-100'

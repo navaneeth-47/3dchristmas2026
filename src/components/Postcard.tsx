@@ -5,7 +5,7 @@ import campusUrl from '../assets/postcard/zoho-campus.webp'
 import { clayAsset } from './clayAsset'
 import { InspectionModal } from './InspectionModal'
 
-/** Santa's funny wishes; the player can flip through them before saving. */
+/** Santa’s funny wishes; the player can flip through them before saving. */
 export const WISHES = [
   'I checked my list twice. You’re on the nice one. (Barely. Keep it up!)',
   'May your cookies be warm, your Wi-Fi be strong and your socks never soggy.',
@@ -162,7 +162,7 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   roundRect(ctx, 34, 34, W - 68, H - 68, 18)
   ctx.stroke()
 
-  // ── the picture: Zoho's Estancia campus on Christmas Eve (clay 3D art) ──
+  // ── the picture: Zoho’s Estancia campus on Christmas Eve (clay 3D art) ──
   const P = { x: 80, y: 80, w: 880, h: 1040 }
   ctx.save()
   ctx.shadowColor = 'rgba(60,40,20,0.22)'
@@ -201,7 +201,7 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   ctx.fillText('Merry Christmas', P.x + P.w / 2, P.y + 200)
   ctx.restore()
 
-  // holly on the picture's corner
+  // holly on the picture’s corner
   ctx.save()
   ctx.translate(P.x + P.w - 10, P.y + P.h - 6)
   holly(ctx, 1.25)
@@ -256,7 +256,7 @@ export async function drawPostcard(wish: string): Promise<Blob> {
     hole(160, i * 17.8)
   }
   ctx.restore()
-  // postmark over the stamp's corner
+  // postmark over the stamp’s corner
   ctx.save()
   ctx.translate(R.x + R.w - 268, 292)
   ctx.rotate(-0.22)
@@ -333,25 +333,31 @@ export async function drawPostcard(wish: string): Promise<Blob> {
   return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the postcard'))), 'image/png'))
 }
 
-/** Preview of Santa's postcard with Save and "another wish" buttons. */
+/** Preview of Santa’s postcard with Save and "another wish" buttons. */
 export function PostcardModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [wish, setWish] = useState(0)
   const [url, setUrl] = useState<string | null>(null)
+  // a picture that didn’t download (weak connection): say so and offer another try, instead of spinning
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!open) return
     let live = true
     let made: string | null = null
     setUrl(null)
-    void drawPostcard(WISHES[wish]).then((b) => {
-      made = URL.createObjectURL(b)
-      if (live) setUrl(made)
-    })
+    setFailed(false)
+    drawPostcard(WISHES[wish])
+      .then((b) => {
+        made = URL.createObjectURL(b)
+        if (live) setUrl(made)
+      })
+      .catch(() => live && setFailed(true))
     return () => {
       live = false
       // let the closing animation finish showing the image before releasing it
       if (made) { const url = made; setTimeout(() => URL.revokeObjectURL(url), 1500) }
     }
-  }, [open, wish])
+  }, [open, wish, attempt])
 
   return (
     <InspectionModal open={open} onClose={onClose} title="A postcard from Santa" size="lg">
@@ -359,6 +365,16 @@ export function PostcardModal({ open, onClose }: { open: boolean; onClose: () =>
         <div className="relative overflow-hidden rounded-xl shadow-[0_14px_40px_rgba(0,0,0,0.35)]" style={{ aspectRatio: '3 / 2' }}>
           {url ? (
             <img src={url} alt="A Christmas postcard from Santa and Pip" className="block h-full w-full" />
+          ) : failed ? (
+            <div role="alert" className="grid h-full place-items-center bg-navy/10 px-6 text-center">
+              <div>
+                <p className="font-display text-lg font-semibold text-navy">The postcard didn’t load.</p>
+                <p className="mt-1 text-sm text-navy/70">This is usually a weak connection.</p>
+                <button type="button" className="btn btn-red btn-sm mt-3" onClick={() => setAttempt((a) => a + 1)}>
+                  Try again
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="grid h-full place-items-center bg-navy/10">
               <div className="h-10 w-10 animate-spin rounded-full border-4 border-navy/20 border-t-xred" />

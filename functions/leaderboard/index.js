@@ -3,7 +3,8 @@
 /**
  * Leaderboard API for The Last Light of Christmas.
  *
- *   GET    /execute?player=<id>   → { top: [{ name, timeMs }], you: { rank, name, timeMs } | null }
+ *   GET    /execute?player=<id>   → { top: [{ name, timeMs, you? }], you: { rank, name, timeMs } | null }
+ *                                   (`you: true` marks the asking player's own row; ids are never sent)
  *   POST   /execute               ← { action: 'start', playerId }            → { runId }
  *   POST   /execute               ← { runId, playerId, name, timeMs }        → { rank, best, timeMs }
  *
@@ -26,9 +27,13 @@ const MAX_MS = 24 * 60 * 60 * 1000;
 // The client's clock pauses on the menu, so its time is never more than the real time since the
 // run started; this allows for the run being requested a little after the clock starts.
 const START_SLACK_MS = 2 * 60 * 1000;
-// New runs one IP address may start in RATE_WINDOW_MS. Generous because an office shares one address.
+// New runs allowed in RATE_WINDOW_MS. Each player (the random id the game keeps in local storage)
+// gets a few: one game takes at least MIN_MS, so a real player never needs more. The id is chosen by
+// the browser, so a script could invent a new one for every request; the much higher per-IP ceiling
+// stops that flood while still letting a whole office, which shares one address, play at once.
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RUNS_PER_IP = 60;
+const RUNS_PER_PLAYER = 10;
+const RUNS_PER_IP = 10000;
 const ALLOWED_ORIGINS = [/^https:\/\/3dchristmas2026\.onslate\.in$/, /^https:\/\/[a-z0-9-]+\.onslate\.in$/, /^http:\/\/localhost(:\d+)?$/];
 const ID_RE = /^[a-z0-9-]{8,40}$/i;
 const ROWID_RE = /^\d{1,20}$/;
@@ -101,10 +106,12 @@ async function findPlayer(zcql, playerId) {
 async function startRun(app, zcql, req, res, playerId) {
 	const ip = clientIp(req);
 	const now = Date.now();
-	if (ip) {
-		const recent = await count(zcql, `SELECT COUNT(ROWID) FROM ${RUNS} WHERE ip = '${ip}' AND started_at > ${now - RATE_WINDOW_MS}`, RUNS);
-		if (recent >= RUNS_PER_IP) return send(res, 429, { error: 'too many new games, try again in a few minutes' });
-	}
+	const since = now - RATE_WINDOW_MS;
+	const [byPlayer, byIp] = await Promise.all([
+		count(zcql, `SELECT COUNT(ROWID) FROM ${RUNS} WHERE player_id = '${playerId}' AND started_at > ${since}`, RUNS),
+		ip ? count(zcql, `SELECT COUNT(ROWID) FROM ${RUNS} WHERE ip = '${ip}' AND started_at > ${since}`, RUNS) : 0,
+	]);
+	if (byPlayer >= RUNS_PER_PLAYER || byIp >= RUNS_PER_IP) return send(res, 429, { error: 'too many new games, try again in a few minutes' });
 	const row = await app.datastore().table(RUNS).insertRow({ player_id: playerId, ip, started_at: now });
 	return send(res, 200, { runId: String(row.ROWID) });
 }
@@ -156,11 +163,11 @@ module.exports = async (req, res) => {
 		const url = new URL(req.url, 'http://x');
 
 		if (req.method === 'GET') {
-			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC, ROWID ASC LIMIT 0, ${TOP}`)).map(
-				(r) => ({ name: r.player_name, timeMs: Number(r.time_ms) }),
+			const player = url.searchParams.get('player') || '';
+			const top = unwrap(await zcql.executeZCQLQuery(`SELECT player_id, player_name, time_ms FROM ${TABLE} ORDER BY time_ms ASC, ROWID ASC LIMIT 0, ${TOP}`)).map(
+				(r) => (player && r.player_id === player ? { name: r.player_name, timeMs: Number(r.time_ms), you: true } : { name: r.player_name, timeMs: Number(r.time_ms) }),
 			);
 			let you = null;
-			const player = url.searchParams.get('player') || '';
 			if (ID_RE.test(player)) {
 				const row = await findPlayer(zcql, player);
 				if (row) you = { name: row.player_name, timeMs: Number(row.time_ms), rank: await rankOf(zcql, row.time_ms) };

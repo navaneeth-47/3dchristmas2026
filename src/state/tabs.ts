@@ -1,5 +1,5 @@
 // One game, one tab. Each tab keeps its own copy of the clock, so two open tabs used to overwrite
-// each other's time and both sent it to the leaderboard. Now the tab opened (or taken over) last
+// each other’s time and both sent it to the leaderboard. Now the tab opened (or taken over) last
 // plays; any other tab stops its clock and shows a notice instead of the game.
 import { useSyncExternalStore } from 'react'
 import { freezeClock } from './clock'
@@ -13,7 +13,7 @@ function claim() {
   try {
     localStorage.setItem(KEY, `${id}:${Date.now()}`)
   } catch {
-    /* storage blocked: tabs can't share a game anyway */
+    /* storage blocked: tabs can’t share a game anyway */
   }
 }
 

@@ -25,14 +25,14 @@ const L = {
   tree: { x: 1214, y: 12, w: 322, h: 650 },
 }
 
-/** Level 5 in soft clay: Elina holds out Nicholas's note; same cipher puzzle as the classic level. */
+/** Level 5 in soft clay: Elina holds out Nicholas’s note; same cipher puzzle as the classic level. */
 export default function Level5Clay({ onComplete }: LevelProps) {
   const [phase, setPhase] = useLevelPhase<'intro' | 'note' | 'done'>(5, 'intro')
   const [open, setOpen] = useState(false)
   const [note, observe] = useObservation()
   // Alternate puzzle: the same note, but a "missing link" word puzzle instead of the cipher.
   const alt = useAlt(5)
-  // Flow 3: Nicholas's typewriter with broken keys instead of the folded note.
+  // Flow 3: Nicholas’s typewriter with broken keys instead of the folded note.
   const flow3 = useAlt3(5)
 
   // Flow 3 uses its own redrawn room: Elina stands with empty hands and the typewriter has a proper desk.
@@ -56,7 +56,7 @@ export default function Level5Clay({ onComplete }: LevelProps) {
   if (flow3)
     return (
       <div className="relative h-full">
-        <ClayRoom room="l5-room-f3" label="Professor Nicholas's family home" bg="#c79a6e">
+        <ClayRoom room="l5-room-f3" label="Professor Nicholas’s family home" bg="#c79a6e">
           {zone('Fireplace', F3.fireplace, () => observe('A warm, crackling fire.'))}
           {zone('Bookshelf', F3.bookshelf, () => observe('Books about maps, stars and navigation.'))}
           {zone('Armchair', F3.armchair, () => observe('Nicholas’s favourite armchair.'))}
@@ -65,9 +65,9 @@ export default function Level5Clay({ onComplete }: LevelProps) {
           {zone('Christmas tree', F3.tree, () => observe('The tree smells of fresh pine.'))}
           {/* hidden golden bell: low among the boughs of the tree */}
           <HiddenBell {...ROOMS_F3[5].bell!} />
-          {/* hidden Catalyst logo #2: stitched on Elina's white sweater */}
+          {/* hidden Catalyst logo #2: stitched on Elina’s white sweater */}
           <SweaterLogo box={SHIRT_LOGO_F3} />
-          {zone("Nicholas's typewriter", F3.typewriter, () => {
+          {zone("Nicholas’s typewriter", F3.typewriter, () => {
             if (phase === 'intro') return observe('An old typewriter on his desk.')
             playSfx('paper')
             setOpen(true)
@@ -77,7 +77,7 @@ export default function Level5Clay({ onComplete }: LevelProps) {
         {note}
         {phase === 'intro' && <DialogueBox lines={D.l5Alt3Intro} onDone={() => setPhase('note')} />}
         {phase === 'done' && !open && <DialogueBox lines={D.l5Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-        <InspectionModal open={open} onClose={() => setOpen(false)} title="Nicholas's typewriter" size="lg" done={phase === 'done'}>
+        <InspectionModal open={open} onClose={() => setOpen(false)} title="Nicholas’s typewriter" size="lg" done={phase === 'done'}>
           <TypewriterPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
         </InspectionModal>
       </div>
@@ -85,7 +85,7 @@ export default function Level5Clay({ onComplete }: LevelProps) {
 
   return (
     <div className="relative h-full">
-      <ClayRoom room="l5-room" label="Professor Nicholas's family home" bg="#c79a6e">
+      <ClayRoom room="l5-room" label="Professor Nicholas’s family home" bg="#c79a6e">
         <ClayLayer label="Fireplace" name="l5-fireplace" box={L.fireplace} onClick={() => observe('A warm, crackling fire.')} />
         <ClayLayer label="Bookshelf" name="l5-bookshelf" box={L.bookshelf} onClick={() => observe('Books about maps, stars and navigation.')} />
         <ClayLayer
@@ -97,7 +97,7 @@ export default function Level5Clay({ onComplete }: LevelProps) {
         <ClayLayer label="Christmas tree" name="l5-tree" box={L.tree} onClick={() => observe('The tree smells of fresh pine.')} />
         {/* hidden golden bell: among the gold baubles on the tree */}
         <HiddenBell {...ROOMS[5].bell!} />
-        {/* hidden Catalyst logo #2: stitched on Elina's white sweater */}
+        {/* hidden Catalyst logo #2: stitched on Elina’s white sweater */}
         <SweaterLogo />
         <ClayLayer
           label="Folded note"
@@ -114,7 +114,7 @@ export default function Level5Clay({ onComplete }: LevelProps) {
       {note}
       {phase === 'intro' && <DialogueBox lines={flow3 ? D.l5Alt3Intro : D.l5Intro} onDone={() => setPhase('note')} />}
       {phase === 'done' && !open && <DialogueBox lines={D.l5Done} onDone={onComplete} finalLabel="Let’s go ›" />}
-      <InspectionModal open={open} onClose={() => setOpen(false)} title={flow3 ? "Nicholas's typewriter" : "Nicholas's note"} size="lg" done={phase === 'done'}>
+      <InspectionModal open={open} onClose={() => setOpen(false)} title={flow3 ? "Nicholas’s typewriter" : "Nicholas’s note"} size="lg" done={phase === 'done'}>
         {flow3 ? (
           <TypewriterPuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
         ) : alt ? (

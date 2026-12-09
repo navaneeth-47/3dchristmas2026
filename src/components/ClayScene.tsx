@@ -9,7 +9,7 @@ import { clayAsset } from './clayAsset'
 
 export { clayAsset }
 
-/** Start downloading a level's clay images early so the scene doesn't pop in piece by piece. */
+/** Start downloading a level’s clay images early so the scene doesn’t pop in piece by piece. */
 export function preloadClay(names: string[]) {
   for (const n of names) new Image().src = clayAsset(n)
 }
@@ -25,9 +25,9 @@ export function ClayBackdrop({ name }: { name: string }) {
 }
 
 /**
- * A clickable object that is part of the room render itself. The layer is the object's own pixels
- * cut along its outline, drawn exactly over the same spot, so it keeps the room's light, shadow and
- * perspective. On hover it glows and brightens in place (it doesn't lift, which would reveal the copy
+ * A clickable object that is part of the room render itself. The layer is the object’s own pixels
+ * cut along its outline, drawn exactly over the same spot, so it keeps the room’s light, shadow and
+ * perspective. On hover it glows and brightens in place (it doesn’t lift, which would reveal the copy
  * baked into the room behind it).
  */
 export function ClayLayer({
@@ -53,7 +53,7 @@ export function ClayLayer({
 /** Room renders come out at 1536×864; the scene is 1600×900. */
 export const SCENE_SCALE = 1600 / 1536
 
-/** A soft, natural contact shadow on the floor under a character's feet. */
+/** A soft, natural contact shadow on the floor under a character’s feet. */
 export function SoftShadow({ x, y, w }: { x: number; y: number; w: number }) {
   return (
     <g style={{ pointerEvents: 'none' }}>
@@ -73,7 +73,7 @@ const PIP_SPRITE: Record<string, string> = {
   excited: 'pip-happy',
 }
 
-/** Clay Pip in the scene's bottom-left corner. His expression follows whatever he is saying. */
+/** Clay Pip in the scene’s bottom-left corner. His expression follows whatever he is saying. */
 export function ClayPip({ mood = 'worried', pose, x = 200, y = 884, h = 440 }: { mood?: Mood; pose?: PipPose; x?: number; y?: number; h?: number }) {
   const line = usePipLine()
   const m = line?.mood ?? mood
@@ -90,7 +90,7 @@ export function ClayPip({ mood = 'worried', pose, x = 200, y = 884, h = 440 }: {
 
 /**
  * A full clay level scene: the room render as backdrop, filling wide and 16:10 screens, with the
- * level's clickable layers and characters as children.
+ * level’s clickable layers and characters as children.
  */
 export function ClayRoom({
   room,
@@ -104,7 +104,7 @@ export function ClayRoom({
   label: string
   bg: string
   overlay?: ReactNode
-  /** Extra animated-effect sets to add on top of the room's own (see data/clayFx). */
+  /** Extra animated-effect sets to add on top of the room’s own (see data/clayFx). */
   fx?: string[]
   children: ReactNode
 }) {

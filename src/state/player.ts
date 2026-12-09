@@ -1,4 +1,4 @@
-// The player's name and a random id for the leaderboard. Kept apart from game progress so a new
+// The player’s name and a random id for the leaderboard. Kept apart from game progress so a new
 // game (or "Play Again") remembers who is playing.
 const KEY = 'last-light-of-christmas:player'
 
@@ -9,9 +9,9 @@ let memory: Player | null = null
 export interface Player {
   id: string
   name: string
-  /** The puzzle flow of this player's latest game (1 = original puzzles, 2 and 3 = alternates). */
+  /** The puzzle flow of this player’s latest game (1 = original puzzles, 2 and 3 = alternates). */
   lastFlow?: 1 | 2 | 3
-  /** Every flow this player has already played, so a replay always brings one they haven't seen. */
+  /** Every flow this player has already played, so a replay always brings one they haven’t seen. */
   seen?: (1 | 2 | 3)[]
 }
 
@@ -51,8 +51,8 @@ export function savePlayerName(name: string) {
 
 /**
  * Picks the puzzle flow for a new game. A first-time visitor gets any of the three with equal chance
- * (so visitors split 33.3% each). On every replay the player gets a flow they haven't played yet;
- * once they've played all three, the cycle starts again with any flow except the one they just had.
+ * (so visitors split 33.3% each). On every replay the player gets a flow they haven’t played yet;
+ * once they’ve played all three, the cycle starts again with any flow except the one they just had.
  * While developing, `?flow=1`, `2` or `3` in the URL forces one. Never on the live site: speed-runners
  * would pick the quickest puzzles and still be ranked.
  */
@@ -80,7 +80,7 @@ export function pickFlow(): 1 | 2 | 3 {
 /**
  * What the leaderboard accepts: letters (with their accents and vowel signs, so नमस्ते stays नमस्ते),
  * digits, spaces and a little punctuation, up to 20 characters. Curly apostrophes become straight ones
- * (O’Brien → O'Brien). Emoji are dropped: Data Store can't store them. Matches the server's cleanName.
+ * (O’Brien → O’Brien). Emoji are dropped: Data Store can’t store them. Matches the server’s cleanName.
  */
 export function cleanName(raw: string) {
   return raw

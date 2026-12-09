@@ -95,7 +95,7 @@ export default function Level2Clay({ onComplete }: LevelProps) {
         done={phase === 'done'}
       >
         {opened || phase === 'done' ? (
-          <CoordinatePuzzle onSolved={() => setPhase('done')} />
+          <CoordinatePuzzle solved={phase === 'done'} onSolved={() => setPhase('done')} />
         ) : (
           <div className="flex flex-col items-center">
             <button

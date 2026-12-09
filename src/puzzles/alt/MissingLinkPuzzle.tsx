@@ -5,7 +5,7 @@ import { FeedbackLine, normalize } from '../../components/PuzzleContainer'
 import { celebrate, fumble } from '../../state/celebrate'
 import { usePuzzleState } from '../../state/progress'
 
-// Alternate Level 5: Nicholas's note is a "missing link" word puzzle. One word fits every gap in a
+// Alternate Level 5: Nicholas’s note is a "missing link" word puzzle. One word fits every gap in a
 // row; the two words together name the place: TOY FACTORY.
 const ROWS = [
   { words: ['BOX', 'SOLDIER', 'STORE'], ok: (v: string) => ['toy', 'toys'].includes(normalize(v)) },
@@ -102,7 +102,7 @@ export function MissingLinkPuzzle({ onSolved }: { onSolved: () => void }) {
             </button>
           </div>
           <FeedbackLine kind={state === 'error' ? 'error' : null}>
-            {right[0] !== right[1] ? `Row ${right[0] ? 2 : 1} isn't right yet.` : 'Those words don’t fit the gaps.'}
+            {right[0] !== right[1] ? `Row ${right[0] ? 2 : 1} isn’t right yet.` : 'Those words don’t fit the gaps.'}
           </FeedbackLine>
         </form>
       )}

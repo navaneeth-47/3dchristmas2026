@@ -101,7 +101,7 @@ export default function ClayTransition({ arrival, onDone }: { arrival: Arrival; 
   }, [arrival, loaded])
 
   // The next level is already mounted underneath; catch Enter/Space here (capture phase) so they
-  // continue the journey instead of silently skipping that level's opening dialogue.
+  // continue the journey instead of silently skipping that level’s opening dialogue.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' && e.key !== ' ') return
@@ -145,7 +145,7 @@ export default function ClayTransition({ arrival, onDone }: { arrival: Arrival; 
           ) : (
             <>
               <ScrollingPanorama img={pano.img} seconds={v.scroll} />
-              {/* snow streams backwards past the camera, so it feels like we're moving */}
+              {/* snow streams backwards past the camera, so it feels like we’re moving */}
               <Snow count={70} seed={11} wind={-90} speed={2.2} />
               <motion.div
                 className="absolute left-1/2"

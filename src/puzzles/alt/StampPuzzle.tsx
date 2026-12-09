@@ -5,7 +5,7 @@ import { AnswerForm, normalize } from '../../components/PuzzleContainer'
 import { isLabPlace } from '../CoordinatePuzzle'
 
 // Alternate Level 2: a letter for Santa with no address, only a Norwegian stamp and a postmark.
-// The postmark's town name has worn away, but the postcode (9173, Ny-Ålesund) is crisp, so Google
+// The postmark’s town name has worn away, but the postcode (9173, Ny-Ålesund) is crisp, so Google
 // Lens (or a plain search) can read it.
 export const POSTCODE = '9173'
 

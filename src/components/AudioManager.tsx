@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { playSfx, setMusicWanted, setMuted, startMusic } from '../audio/sound'
+import { playSfx, setMusicWanted, setMuted, startMusic, stopMusic } from '../audio/sound'
 import { useProgress } from '../state/progress'
 
 /** Keeps the audio engine in sync with saved settings; music starts on the first interaction. */
@@ -21,6 +21,14 @@ export function AudioManager() {
       window.removeEventListener('pointerdown', kick)
       window.removeEventListener('keydown', kick)
     }
+  }, [muted, musicOn])
+
+  // Music pauses while the tab is in the background, and picks up again on return.
+  useEffect(() => {
+    if (muted || !musicOn) return
+    const onVisibility = () => (document.hidden ? stopMusic() : startMusic())
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [muted, musicOn])
 
   return null

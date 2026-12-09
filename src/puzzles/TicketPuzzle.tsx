@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { C, rng } from '../art/props'
 import { playSfx } from '../audio/sound'
 import { celebrate } from '../state/celebrate'
@@ -75,7 +75,7 @@ export function TicketArt() {
           FROM
         </text>
         <text x={210} y={108} fontSize={18} fontWeight={800}>
-          NORTH POLE WORKSHOP
+          HELSINKI
         </text>
         <text x={24} y={146} fontSize={14} fontWeight={800} opacity={0.55} letterSpacing={1.5}>
           DESTINATION:
@@ -88,7 +88,7 @@ export function TicketArt() {
           SANTA CLAUS POST OFFICE
         </text>
         <text x={24} y={242} fontSize={13} fontWeight={700} opacity={0.65}>
-          DEPARTS 19:40 · CAR 3 · SEAT 12
+          DEPARTS 09:45 · CAR 3 · SEAT 12
         </text>
       </g>
       <line x1={466} y1={66} x2={466} y2={TH - 10} stroke="#D9C7A3" strokeWidth={3} strokeDasharray="8 7" />
@@ -266,8 +266,19 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     if (!solved || solvedOnce.current) return
     solvedOnce.current = true
     celebrate()
-    const t = setTimeout(() => onSolvedRef.current(), 2600)
-    return () => clearTimeout(t)
+    // The level is told after the "restored" moment, or at once if the popup closes before then
+    // (closing early used to cancel it, leaving the level on the torn ticket).
+    let told = false
+    const tell = () => {
+      if (told) return
+      told = true
+      onSolvedRef.current()
+    }
+    const t = setTimeout(tell, 2600)
+    return () => {
+      clearTimeout(t)
+      tell()
+    }
   }, [solved])
 
   const target = (i: number): Pt => [L.slot.x + pieces[i].bbox.x, L.slot.y + pieces[i].bbox.y]
@@ -315,13 +326,46 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     setSaved(next)
   }
 
+  // Keyboard play: Tab picks a piece, the arrow keys move it (Shift for bigger steps), and it snaps in
+  // place exactly as a dropped piece does. Focus then moves on to the next loose piece.
+  const nudge = (i: number, dx: number, dy: number) => {
+    if (state.placed[i]) return
+    const b = pieces[i].bbox
+    const [x0, y0] = state.pos[i]
+    const x = Math.max(-b.w / 2, Math.min(L.w - b.w / 2, x0 + dx))
+    const y = Math.max(-b.h / 2, Math.min(L.h - b.h / 2, y0 + dy))
+    const next = { ...state, pos: [...state.pos], placed: [...state.placed] }
+    next.pos[i] = [x, y]
+    const [tx, ty] = target(i)
+    if (Math.hypot(x - tx, y - ty) < SNAP / Math.max(scale, 0.3)) {
+      next.pos[i] = [tx, ty]
+      next.placed[i] = true
+      playSfx('snap')
+      requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>('[data-piece="loose"]')?.focus())
+    }
+    setTop((t) => [...t.filter((k) => k !== i), i])
+    setState(next)
+    setSaved(next)
+  }
+  const onKey = (i: number) => (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 48 : 12
+    const move: Record<string, Pt> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }
+    const d = move[e.key]
+    if (!d) return
+    e.preventDefault()
+    nudge(i, d[0], d[1])
+  }
+
   return (
     <div>
-      <p className="mb-3 text-center font-display text-base text-navy/70">Drag the torn pieces together to rebuild the ticket.</p>
+      <p className="mb-3 text-center font-display text-base text-navy/70">
+        Drag the torn pieces together to rebuild the ticket.
+        <span className="sr-only"> Or press Tab to pick a piece and move it with the arrow keys.</span>
+      </p>
       <div
         ref={wrap}
         className="relative mx-auto w-full select-none"
-        // Fits the window's height when it can, but never smaller than MIN_SCALE (a short window scrolls the popup).
+        // Fits the window’s height when it can, but never smaller than MIN_SCALE (a short window scrolls the popup).
         style={{
           maxWidth: `max(${LAYOUTS.wide.w * MIN_SCALE}px, min(${LAYOUTS.wide.w}px, calc((100dvh - 250px) * ${LAYOUTS.wide.w / LAYOUTS.wide.h})))`,
           height: L.h * scale,
@@ -352,8 +396,13 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
               <div
                 key={i}
                 onPointerDown={onDown(i)}
+                onKeyDown={onKey(i)}
+                role={placed ? undefined : 'button'}
+                tabIndex={placed ? -1 : 0}
+                data-piece={placed ? 'placed' : 'loose'}
+                aria-label={placed ? undefined : `Ticket piece ${i + 1}. Move it with the arrow keys.`}
                 // only the pieces take over touch: the rest of the board still scrolls the popup
-                className={placed ? '' : 'cursor-grab touch-none active:cursor-grabbing'}
+                className={placed ? '' : 'cursor-grab touch-none rounded-md outline-none focus-visible:ring-4 focus-visible:ring-gold active:cursor-grabbing'}
                 style={{
                   position: 'absolute',
                   left: x,
@@ -371,7 +420,7 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
                   height={p.bbox.h}
                   viewBox={`${p.bbox.x} ${p.bbox.y} ${p.bbox.w} ${p.bbox.h}`}
                   className="block overflow-visible"
-                  aria-label={`Ticket piece ${i + 1}`}
+                  aria-hidden
                 >
                   <defs>
                     <clipPath id={`ticket-piece-${i}`}>

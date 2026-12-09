@@ -6,14 +6,14 @@ import { flyToCounter, useCounterLanding } from '../state/fly'
 import { SCENE_SCALE } from './ClayScene'
 import { clayAsset } from './clayAsset'
 
-/** How many golden bells are hidden across the game. Finding them all unlocks Santa's postcard. */
+/** How many golden bells are hidden across the game. Finding them all unlocks Santa’s postcard. */
 export const BELL_TOTAL = 5
 
 const FOUND = 'bell:found'
 
 /**
  * A small golden jingle bell with a red bow, drawn in a 100×100 box (bottom of the bell ≈ y 92).
- * Matte, clay-like shading. `tint` washes the bell in the room's light so it sits in the scene;
+ * Matte, clay-like shading. `tint` washes the bell in the room’s light so it sits in the scene;
  * `shadow` adds a soft blurred contact shadow under it.
  */
 export function BellArt({ size, tint, tintStrength = 0, shadow = true }: { size?: number; tint?: string; tintStrength?: number; shadow?: boolean }) {
@@ -77,8 +77,8 @@ type Box = { x: number; y: number; w: number; h: number }
 /**
  * A hidden golden bell placed in a room, at (x, y) = where its base touches the surface, in room-render
  * units (1536 wide, like the ClayLayer boxes). Drawn over the room picture, nothing in the room changes.
- * - `tint`/`tintStrength` wash it in the room's light; `dim` darkens it for night rooms.
- * - `cover` tucks it behind a clickable object: a small patch of that object's layer is redrawn on top
+ * - `tint`/`tintStrength` wash it in the room’s light; `dim` darkens it for night rooms.
+ * - `cover` tucks it behind a clickable object: a small patch of that object’s layer is redrawn on top
  *   (clicks pass through), so the bell peeks out from behind it but stays clickable.
  * Clicking collects it; found bells stay gone for this playthrough.
  */
@@ -134,7 +134,8 @@ export function HiddenBell({
         viewBox="0 0 100 100"
         overflow="visible"
         role="button"
-        tabIndex={0}
+        // left out of the Tab order: tabbing through the room would otherwise point out every hidden bell
+        tabIndex={-1}
         aria-label="A hidden golden bell"
         onClick={collect}
         onKeyDown={(e) => {

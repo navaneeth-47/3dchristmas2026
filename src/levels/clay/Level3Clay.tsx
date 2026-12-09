@@ -107,7 +107,7 @@ export default function Level3Clay({ onComplete }: LevelProps) {
       <InspectionModal
         open={open}
         onClose={() => setOpen(false)}
-        title={alt ? 'The lab radio' : flow3 ? "Santa's computer" : 'Laboratory computer'}
+        title={alt ? 'The lab radio' : flow3 ? "Nicholas’s computer" : 'Laboratory computer'}
         tone="dark"
         size={alt ? 'md' : 'lg'}
         done={phase === 'done'}

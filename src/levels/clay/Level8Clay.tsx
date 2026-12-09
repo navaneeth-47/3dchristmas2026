@@ -34,7 +34,7 @@ preloadClay([
   'pip-pointing',
 ])
 
-// 'lockdown' is the classic version's step; it stays in the type so shared saves still load.
+// 'lockdown' is the classic version’s step; it stays in the type so shared saves still load.
 type Phase = 'intro' | 'explore' | 'unlocked' | 'freeing' | 'rescue' | 'lockdown' | 'caught'
 
 const W = {
@@ -88,7 +88,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
     setUntied(next)
     if (next.santa && next.nicholas) window.setTimeout(() => playSfx('success'), 350)
   }
-  // Both free: the rescue begins (also after a reload in between, so the scene can't stall).
+  // Both free: the rescue begins (also after a reload in between, so the scene can’t stall).
   const bothUntied = untied.santa && untied.nicholas
   useEffect(() => {
     if (phase !== 'freeing' || !bothUntied) return
@@ -105,7 +105,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <ClayFigure name="santa-cheer" x={560} y={705} h={470} aspect={359 / 459} />
             </motion.g>
           ) : (
-            <Hotspot label="Untie Santa's ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[656 - 120, 300, 240, 400]} onClick={() => untie('santa')}>
+            <Hotspot label="Untie Santa’s ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[656 - 120, 300, 240, 400]} onClick={() => untie('santa')}>
               <ClayFigure name="santa-tied" x={656} y={690} h={430} aspect={255 / 445} shadow={false} />
               {freeingTalkDone && <ellipse className="rope-glow" cx={656} cy={520} rx={95} ry={48} fill="#FFD978" />}
             </Hotspot>
@@ -115,7 +115,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <ClayFigure name="nicholas-wave" x={1050} y={705} h={480} aspect={274 / 460} />
             </motion.g>
           ) : (
-            <Hotspot label="Untie Nicholas's ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[938 - 110, 290, 220, 410]} onClick={() => untie('nicholas')}>
+            <Hotspot label="Untie Nicholas’s ropes" className="clay-baked" disabled={!freeingTalkDone} hit={[938 - 110, 290, 220, 410]} onClick={() => untie('nicholas')}>
               <ClayFigure name="nicholas-tied" x={938} y={690} h={455} aspect={220 / 456} shadow={false} />
               {freeingTalkDone && <ellipse className="rope-glow" cx={938} cy={515} rx={85} ry={48} fill="#FFD978" />}
             </Hotspot>
@@ -132,7 +132,7 @@ export default function Level8Clay({ onComplete }: LevelProps) {
                   </motion.g>
                 ))}
           </AnimatePresence>
-          {/* Pip: worried while they're tied, determined once one is free, cheering when both are */}
+          {/* Pip: worried while they’re tied, determined once one is free, cheering when both are */}
           <ClayPip
             mood={freeCount === 2 ? 'excited' : freeCount === 1 ? 'determined' : 'worried'}
             pose={freeCount === 2 ? 'cheer' : freeCount === 1 ? 'point' : undefined}
@@ -153,12 +153,12 @@ export default function Level8Clay({ onComplete }: LevelProps) {
                 onClick={() => observe('Stolen presents! Hundreds of them.')}
               />
               <ClayLayer label="Forklift" name="l8-forklift" box={W.forklift} onClick={() => observe('A forklift, still warm.')} />
-              {/* hidden golden bell: half hidden behind the forklift's rear wheel */}
-              <HiddenBell {...ROOMS[8].bell!} />
               <ClayLayer label="Calendar" name="l8-calendar" box={W.calendar} onClick={() => setModal('calendar')} />
               <ClayLayer label="Door keypad" name="l8-keypad" box={W.keypad} onClick={() => setModal('keypad')} />
             </>
           )}
+          {/* hidden golden bell: half hidden behind the forklift’s rear wheel */}
+          {phase !== 'caught' && <HiddenBell {...ROOMS[8].bell!} />}
           {phase === 'caught' && (
             <>
               <motion.g initial={{ x: -200, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.7, delay: 0.6 }}>
@@ -173,8 +173,11 @@ export default function Level8Clay({ onComplete }: LevelProps) {
               <motion.g initial={{ x: -200, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.7, delay: 0.8 }}>
                 <ClayFigure name="cop-stop" x={950} y={855} h={355} aspect={272 / 455} />
               </motion.g>
-              <ClayFigure name="santa-cheer" x={1140} y={850} h={380} aspect={359 / 459} />
-              <ClayFigure name="nicholas-wave" x={1320} y={850} h={390} aspect={274 / 460} />
+              <ClayFigure name="santa-cheer" x={1300} y={850} h={380} aspect={359 / 459} />
+              <ClayFigure name="nicholas-wave" x={1440} y={850} h={390} aspect={274 / 460} />
+              {/* The bell stays findable after the police arrive. Drawn in front of everyone, it sits in
+                  Santa's raised fist, as if he's holding it up. */}
+              <HiddenBell {...ROOMS[8].bell!} cover={undefined} dim={1} tintStrength={0} />
             </>
           )}
           <ClayPip

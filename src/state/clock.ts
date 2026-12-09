@@ -1,7 +1,8 @@
 // The leaderboard clock. Kept outside React state on purpose: ticking game progress every second
 // re-rendered the whole game and restarted timers in the levels (Level 8's ending never fired).
 // Time is saved to its own storage key every few seconds and when the page is hidden or closed.
-const KEY = 'last-light-of-christmas:clock'
+export const CLOCK_KEY = 'last-light-of-christmas:clock'
+const KEY = CLOCK_KEY
 
 function load() {
   try {

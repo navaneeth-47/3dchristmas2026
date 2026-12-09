@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { playRadio, playSfx, stopRadio } from '../../audio/sound'
 import { clayAsset } from '../../components/clayAsset'
-import { AnswerForm, normalize } from '../../components/PuzzleContainer'
+import { AnswerForm } from '../../components/PuzzleContainer'
+import { isMeetByLake } from '../answers'
 import { usePuzzleState, useProgress } from '../../state/progress'
 import byUrl from '../../assets/audio/radio-by.mp3'
 import lakeUrl from '../../assets/audio/radio-lake.mp3'
 import meetUrl from '../../assets/audio/radio-meet.mp3'
 
-// Alternate Level 3: the lab radio picks up Professor Nicholas's message to Santa in three crackly fragments.
+// Alternate Level 3: the lab radio picks up Professor Nicholas’s message to Santa in three crackly fragments.
 // Put them in the right order and play the message: MEET BY LAKE.
 const FRAGMENTS = [
   { id: 'lake', url: lakeUrl, color: '#5BB6E8' },
@@ -16,10 +17,6 @@ const FRAGMENTS = [
   { id: 'by', url: byUrl, color: '#7FD08A' },
 ]
 const ANSWER = ['meet', 'by', 'lake']
-
-export function isRadioMessage(v: string) {
-  return ['meetbylake', 'meetbythelake', 'meetmebylake', 'meetmebythelake'].includes(normalize(v))
-}
 
 type Slots = (string | null)[]
 
@@ -34,11 +31,21 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
 
   useEffect(() => stopRadio, [])
 
+  // Each playback gets a number, so the end of an older one (stopped or replaced) never resets a newer one.
+  const run = useRef(0)
   const play = async (key: string, urls: string[], clean = false) => {
+    const mine = ++run.current
     setPlaying(key)
     const secs = await playRadio(urls, { clean }).catch(() => 0)
-    setTimeout(() => setPlaying((p) => (p === key ? null : p)), secs * 1000)
+    await new Promise((r) => setTimeout(r, secs * 1000))
+    if (run.current !== mine) return null
+    setPlaying(null)
     return secs
+  }
+  const stop = () => {
+    run.current++
+    stopRadio()
+    setPlaying(null)
   }
 
   const change = (next: Slots) => {
@@ -59,7 +66,7 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
     next[i] = null
     change(next)
   }
-  /** Dropping on a slot: a slot's piece swaps places; a fragment card is placed there (moving it if already used). */
+  /** Dropping on a slot: a slot’s piece swaps places; a fragment card is placed there (moving it if already used). */
   const drop = (to: number, data: string) => {
     if (solved) return
     const next = [...slots]
@@ -80,11 +87,10 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
   const playMessage = async () => {
     const urls = (slots as string[]).map((id) => FRAGMENTS.find((f) => f.id === id)!.url)
     const right = slots.join() === ANSWER.join()
-    const secs = await play('message', urls, right)
-    setTimeout(() => {
-      setHeard(right ? 'clear' : 'scrambled')
-      if (!right) playSfx('error')
-    }, secs * 1000)
+    // null: stopped before the end, so there is nothing to judge
+    if ((await play('message', urls, right)) === null) return
+    setHeard(right ? 'clear' : 'scrambled')
+    if (!right) playSfx('error')
   }
 
   const number = (id: string) => FRAGMENTS.findIndex((f) => f.id === id) + 1
@@ -119,9 +125,11 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
               >
                 <button
                   type="button"
-                  aria-label={`Listen to fragment ${i + 1}`}
-                  onClick={() => play(f.id, [f.url])}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-base text-[#1b2238] shadow-[inset_0_-3px_0_rgba(0,0,0,0.2)] transition hover:scale-105"
+                  aria-label={playing === f.id ? `Stop fragment ${i + 1}` : `Listen to fragment ${i + 1}`}
+                  // while the whole message plays, the fragments wait
+                  disabled={playing === 'message'}
+                  onClick={() => (playing === f.id ? stop() : play(f.id, [f.url]))}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-base text-[#1b2238] shadow-[inset_0_-3px_0_rgba(0,0,0,0.2)] transition hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
                   style={{ background: f.color }}
                 >
                   {playing === f.id ? '◼' : '▶'}
@@ -139,7 +147,7 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
       </div>
 
       <div className="w-full">
-        <p className="mb-1.5 text-center font-display text-sm font-semibold tracking-wide text-winter uppercase">Message order · drag pieces to swap them</p>
+        <p className="mb-1.5 text-center font-display text-sm font-semibold tracking-wide text-winter uppercase">Message order · drag to swap, ✕ to remove</p>
         <div className="grid grid-cols-3 gap-2">
           {slots.map((id, i) => {
             const f = id ? FRAGMENTS.find((x) => x.id === id) : null
@@ -204,14 +212,14 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
       ) : (
         <AnswerForm
           tone="dark"
-          label="What's the message?"
+          label="What’s the message?"
           placeholder="Type what you heard"
-          check={isRadioMessage}
+          check={isMeetByLake}
           onCorrect={() => {
             setSolved(true)
             setTimeout(onSolved, 2200)
           }}
-          wrongText="That's not what the radio said."
+          wrongText="That’s not what the radio said."
           successText="Message received!"
         />
       )}

@@ -6,7 +6,7 @@ import { flyToCounter, useCounterLanding } from '../state/fly'
 import { CatalystMarkColor } from './Catalyst'
 import { Hotspot } from './InteractiveScene'
 
-// Three hidden Catalyst logos, found like the golden bells: on the lab mug (Level 3), on Elina's
+// Three hidden Catalyst logos, found like the golden bells: on the lab mug (Level 3), on Elina’s
 // sweater (Level 5) and in the Catalyst Slate browser tab (Level 7). All three are in both flows
 // and can still be found when revisiting a room.
 export const LOGO_TOTAL = 3
@@ -25,12 +25,12 @@ export function useFindLogo() {
   }
 }
 
-/** The logo printed on the lab mug (Level 3). Multiply lets the mug's own clay shading show through. */
+/** The logo printed on the lab mug (Level 3). Multiply lets the mug’s own clay shading show through. */
 const MUG = { x: 1001.9, y: 440.6, w: 16.3, h: 19 }
 export function MugLogo() {
   const find = useFindLogo()
   return (
-    <Hotspot label="Logo on the mug" className="catalyst-egg" sound={false} hit={[MUG.x - 6, MUG.y - 4, MUG.w + 12, MUG.h + 14]} onClick={() => find('mug')}>
+    <Hotspot label="Logo on the mug" className="catalyst-egg" hidden sound={false} hit={[MUG.x - 6, MUG.y - 4, MUG.w + 12, MUG.h + 14]} onClick={() => find('mug')}>
       <CatalystMarkColor x={MUG.x} y={MUG.y} width={MUG.w} height={MUG.h} opacity={0.9} style={{ mixBlendMode: 'multiply' }} />
       <text
         x={MUG.x + MUG.w / 2}
@@ -51,7 +51,7 @@ export function MugLogo() {
 }
 
 /**
- * The logo stitched on Elina's white sweater (Level 5). It is part of the room picture itself
+ * The logo stitched on Elina’s white sweater (Level 5). It is part of the room picture itself
  * (regenerated with the white sweater and the embroidered logo), so this is only its click area.
  */
 const SHIRT_LOGO = { x: 1117.7, y: 367.2, w: 22.9, h: 27.1 }
@@ -59,7 +59,7 @@ export function SweaterLogo({ box }: { box?: { x: number; y: number; w: number; 
   const find = useFindLogo()
   const L = box ?? SHIRT_LOGO
   return (
-    <Hotspot label="Logo on Elina's sweater" className="catalyst-egg" sound={false} onClick={() => find('shirt')}>
+    <Hotspot label="Logo on Elina’s sweater" className="catalyst-egg" hidden sound={false} onClick={() => find('shirt')}>
       <rect x={L.x - 6} y={L.y - 6} width={L.w + 12} height={L.h + 12} fill="transparent" />
     </Hotspot>
   )

@@ -9,7 +9,7 @@ export interface LevelMeta {
 }
 
 export const LEVELS: LevelMeta[] = [
-  { id: 1, title: "Santa's Missing Ticket", location: "Santa's Workshop" },
+  { id: 1, title: "Santa’s Missing Ticket", location: "Santa’s Workshop" },
   {
     id: 2,
     title: 'The Uncollected Parcel',
@@ -30,8 +30,8 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 5,
-    title: "The Researcher's Secret Note",
-    location: "Professor Nicholas's Home",
+    title: "The Researcher’s Secret Note",
+    location: "Professor Nicholas’s Home",
     arrival: { vehicle: 'plane', title: 'SANTA CLAUS VILLAGE', subtitle: 'Rovaniemi, Finland', palette: 'dusk' },
   },
   {
@@ -59,18 +59,18 @@ export const levelMeta = (id: number) => LEVELS[id - 1]
 /** Levels that have an alternate puzzle (Flow 2). */
 export const ALT_LEVELS = [1, 2, 3, 5]
 
-/** Titles for levels playing their alternate puzzle (Flow 2), where the original title wouldn't fit. */
+/** Titles for levels playing their alternate puzzle (Flow 2), where the original title wouldn’t fit. */
 const ALT_TITLES: Record<number, string> = {
-  1: "Santa's Luggage Tag",
+  1: "Santa’s Luggage Tag",
   2: 'The Letter With No Address',
 }
 
 /** Titles for levels playing their Flow 3 puzzle. */
 const ALT3_TITLES: Record<number, string> = {
-  1: "Santa's Laptop",
+  1: "Santa’s Laptop",
   2: 'A Letter in Norwegian',
-  3: "Santa's Computer",
-  5: "Nicholas's Typewriter",
+  3: "Nicholas’s Computer",
+  5: "Nicholas’s Typewriter",
 }
 
 export function levelTitle(level: number, alt: boolean, alt3 = false) {

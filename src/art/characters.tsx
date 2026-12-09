@@ -123,7 +123,7 @@ function Brows({
 }
 
 /* ------------------------------------------------------------------ */
-/* PIP — Santa's elf                                                   */
+/* PIP — Santa’s elf                                                   */
 /* ------------------------------------------------------------------ */
 
 export type PipPose = 'idle' | 'point' | 'wave' | 'cheer' | 'think' | 'hips'
@@ -472,7 +472,7 @@ export function Nicholas({
 }
 
 /* ------------------------------------------------------------------ */
-/* ELINA — Nicholas's wife                                             */
+/* ELINA — Nicholas’s wife                                             */
 /* ------------------------------------------------------------------ */
 
 export function Elina({ mood = 'happy', pose = 'idle', ...p }: Placement & { mood?: Mood; pose?: 'idle' | 'offer' | 'wave' }) {

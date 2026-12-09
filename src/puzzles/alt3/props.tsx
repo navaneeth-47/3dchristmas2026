@@ -17,18 +17,18 @@ function Wrap({ label, onClick, scenery, hit, children }: { label: string; onCli
 const LAPTOP = { w: 196, h: 196 * 0.859 }
 const LAPTOP_BOX = { x: 800 - LAPTOP.w / 2, y: 452 - LAPTOP.h, w: LAPTOP.w, h: LAPTOP.h }
 
-/** Santa's laptop on the desk, locked. */
+/** Santa’s laptop on the desk, locked. */
 export function LaptopProp({ onClick, scenery }: { onClick?: () => void; scenery?: boolean }) {
   const b = LAPTOP_BOX
   return (
-    <Wrap label="Santa's laptop" onClick={onClick} scenery={scenery} hit={[b.x - 8, b.y - 6, b.w + 16, b.h + 12]}>
+    <Wrap label="Santa’s laptop" onClick={onClick} scenery={scenery} hit={[b.x - 8, b.y - 6, b.w + 16, b.h + 12]}>
       <ellipse cx={800} cy={452} rx={LAPTOP.w * 0.56} ry={7} fill="#2a1408" opacity={0.32} style={{ filter: 'blur(4px)' }} />
       <ClayImage name="f3-laptop" x={b.x} y={b.y} w={b.w} h={b.h} />
     </Wrap>
   )
 }
 
-/** The sticky note on the laptop's screen corner. */
+/** The sticky note on the laptop’s screen corner. */
 export function StickyNoteProp({ onClick, scenery }: { onClick?: () => void; scenery?: boolean }) {
   const b = LAPTOP_BOX
   const x = b.x + b.w * 0.79
@@ -49,7 +49,7 @@ export function StickyNoteProp({ onClick, scenery }: { onClick?: () => void; sce
   )
 }
 
-/** A tiny open browser over the lab computer's monitor (Level 3, Flow 3). */
+/** A tiny open browser over the lab computer’s monitor (Level 3, Flow 3). */
 export function BrowserScreen() {
   const x = 753
   const y = 352

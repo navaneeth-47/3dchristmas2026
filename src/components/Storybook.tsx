@@ -7,7 +7,7 @@ import { clayAsset } from './clayAsset'
 import { Snow } from './Snow'
 
 /** "The Story Behind the Mystery": five illustrated pages, unlocked after the rescue. */
-export default function Storybook({ onBack }: { onBack: () => void }) {
+export default function Storybook({ onBack, backLabel = 'Back to the ending' }: { onBack: () => void; backLabel?: string }) {
   const [page, setPage] = useState(0)
   const [dir, setDir] = useState(1)
   const last = page === STORY_PAGES.length - 1
@@ -84,7 +84,7 @@ export default function Storybook({ onBack }: { onBack: () => void }) {
           </span>
           {last ? (
             <button type="button" className="btn btn-red" onClick={onBack}>
-              Back to Celebration
+              {backLabel}
             </button>
           ) : (
             <button type="button" className="btn btn-red" onClick={() => go(1)}>

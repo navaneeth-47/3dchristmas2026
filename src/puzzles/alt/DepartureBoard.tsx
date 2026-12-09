@@ -28,7 +28,7 @@ export function isRovaniemi(v: string) {
 const FLAP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 const randomChar = () => FLAP[Math.floor(Math.random() * FLAP.length)]
 
-/** One row of split-flap cells. While `settleAt` hasn't passed, cells flick through random letters. */
+/** One row of split-flap cells. While `settleAt` hasn’t passed, cells flick through random letters. */
 function FlapText({ text, width, tick, settleAt }: { text: string; width: number; tick: number; settleAt: number }) {
   const chars = text.padEnd(width, ' ').split('')
   return (
@@ -88,7 +88,7 @@ export function DepartureBoard() {
   )
 }
 
-/** Santa's luggage tag, smudged: part of the train code and the time survive. */
+/** Santa’s luggage tag, smudged: part of the train code and the time survive. */
 export function LuggageTag({ destination }: { destination?: string }) {
   return (
     <div className="relative mx-auto w-full max-w-[460px]">
@@ -143,7 +143,7 @@ export function TagPuzzle({ onSolved }: { onSolved: () => void }) {
           setFound(true)
           setTimeout(onSolved, 1800)
         }}
-        wrongText="That train doesn't match the tag."
+        wrongText="That destination doesn’t match the tag."
         successText="That’s the one!"
       />
     </div>

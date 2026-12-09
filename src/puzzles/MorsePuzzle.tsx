@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { playMorse, stopMorse } from '../audio/sound'
-import { AnswerForm, normalize } from '../components/PuzzleContainer'
+import { AnswerForm } from '../components/PuzzleContainer'
+import { isMeetByLake } from './answers'
 
-/** Professor Nicholas's message to Santa: MEET BY LAKE. Letters are separated by spaces, words by " / ". */
+/** Professor Nicholas’s message to Santa: MEET BY LAKE. Letters are separated by spaces, words by " / ". */
 export const MORSE = '-- . . - / -... -.-- / .-.. .- -.- .'
 const WORDS = MORSE.split(' / ').map((w) => w.split(' '))
 const UNIT = 150
@@ -182,12 +183,12 @@ export function MorsePuzzle({ onSolved }: { onSolved: () => void }) {
               label="Decoded message"
               placeholder="Type the message"
               uppercase
-              check={(v) => normalize(v) === 'meetbylake'}
+              check={isMeetByLake}
               onCorrect={() => {
                 setSolved(true)
                 setTimeout(onSolved, 2800)
               }}
-              wrongText="That doesn't match the signal."
+              wrongText="That doesn’t match the signal."
               successText="Signal decoded!"
             />
           </div>

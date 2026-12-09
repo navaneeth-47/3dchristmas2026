@@ -29,7 +29,7 @@ export function StartScreen({
   onCredits: () => void
 }) {
   const [confirming, setConfirming] = useState(false)
-  // Asking for the player's name before a new game starts (prefilled from last time).
+  // Asking for the player’s name before a new game starts (prefilled from last time).
   const [naming, setNaming] = useState(false)
   const [name, setName] = useState(() => getPlayer().name)
   const go = (fn: () => void) => () => {
@@ -161,7 +161,7 @@ export function StartScreen({
         </motion.div>
       </div>
 
-      {/* Pip's opening line */}
+      {/* Pip’s opening line */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react'
 import { clayAsset } from '../../components/clayAsset'
 
-// Storybook pages in the soft clay style: scenes from the game's rooms with the clay cast placed in them.
-// Pages are drawn in a 1200×700 frame (the book's 12:7 picture area).
+// Storybook pages in the soft clay style: scenes from the game’s rooms with the clay cast placed in them.
+// Pages are drawn in a 1200×700 frame (the book’s 12:7 picture area).
 const W = 1200
 const H = 700
 

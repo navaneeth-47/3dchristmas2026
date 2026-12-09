@@ -46,7 +46,7 @@ export default function ClayEnding({ onDone }: { onDone: () => void }) {
     if (scene === 2) playSfx('bells')
   }, [scene, onDone])
 
-  // Santa's thanks and Pip's line share the warehouse scene; then the sleigh in the village.
+  // Santa’s thanks and Pip’s line share the warehouse scene; then the sleigh in the village.
   const lines = scene === 0 ? [...D.end1, ...D.end2] : D.end3
 
   return (

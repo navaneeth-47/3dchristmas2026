@@ -61,8 +61,8 @@ export function NavigationLetter() {
   )
 }
 
-export function CoordinatePuzzle({ onSolved }: { onSolved: () => void }) {
-  const [found, setFound] = useState(false)
+export function CoordinatePuzzle({ onSolved, solved = false }: { onSolved: () => void; solved?: boolean }) {
+  const [found, setFound] = useState(solved)
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <motion.div
@@ -92,7 +92,7 @@ export function CoordinatePuzzle({ onSolved }: { onSolved: () => void }) {
             setFound(true)
             setTimeout(onSolved, 2400)
           }}
-          wrongText="That doesn't match the coordinates."
+          wrongText="That doesn’t match the coordinates."
           successText="Found it!"
         />
       )}

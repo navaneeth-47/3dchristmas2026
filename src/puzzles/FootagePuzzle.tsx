@@ -92,7 +92,11 @@ export function Playback({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function FootagePuzzle({ onSolved }: { onSolved: () => void }) {
+/**
+ * The jumbled recordings. `onPlay` fires when the right order starts playing; `onSolved` once it has
+ * played through (that playback is the clue, so it must be seen once).
+ */
+export function FootagePuzzle({ onPlay, onSolved }: { onPlay?: () => void; onSolved: () => void }) {
   const [saved, setSaved] = usePuzzleState<number[]>('footage', shuffled)
   const [order, setOrder] = useState<number[]>(saved)
   const [selected, setSelected] = useState<number | null>(null)
@@ -159,6 +163,7 @@ export function FootagePuzzle({ onSolved }: { onSolved: () => void }) {
     if (order.every((v, i) => v === i)) {
       celebrate()
       setPlaying(true)
+      onPlay?.()
     } else {
       setFeedback('error')
       setShake((s) => s + 1)

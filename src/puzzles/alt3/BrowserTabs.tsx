@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { AnswerForm, normalize } from '../../components/PuzzleContainer'
+import { AnswerForm } from '../../components/PuzzleContainer'
+import { isLakeDestination } from '../answers'
 
-// Flow 3, Level 3: Santa's computer is still on, with three tabs: what he searched, a social page
-// with Nicholas's posts, and a map with a route to the lake. Typing the destination shown on the map solves the level.
+// Flow 3, Level 3: Nicholas’s computer is still on, with three tabs: what he searched, a social page
+// with Nicholas’s posts, and a map with a route to the lake. Typing the destination shown on the map solves the level.
 type Tab = 'search' | 'feed' | 'map'
 
 const TABS: { id: Tab; label: string }[] = [
@@ -200,10 +201,6 @@ function MapPage() {
   )
 }
 
-/** The destination on the map: the frozen lake. */
-export function isLakeDestination(v: string) {
-  return normalize(v).includes('lake')
-}
 
 const URLS: Record<Tab, string> = {
   search: 'search.northpole/results?q=missing+toys',
@@ -271,8 +268,8 @@ export function BrowserTabs({ solved = false, onSolved }: { solved?: boolean; on
               setFound(true)
               setTimeout(onSolved, 1200)
             }}
-            wrongText="That isn't where he went."
-            successText="That's where he went!"
+            wrongText="That isn’t where he went."
+            successText="That’s where he went!"
           />
         )}
       </div>

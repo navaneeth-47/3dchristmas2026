@@ -6,7 +6,7 @@ import { celebrate, fumble } from '../../state/celebrate'
 import { normalize } from '../../components/PuzzleContainer'
 import { LaptopFrame } from './art'
 
-// Flow 3, Level 1: Santa's laptop is locked. A sticky note hints at the password (his favourite
+// Flow 3, Level 1: Santa’s laptop is locked. A sticky note hints at the password (his favourite
 // reindeer), which the player looks up. Unlocking shows his ticket booking to Rovaniemi.
 export function isPassword(v: string) {
   const n = normalize(v)
@@ -25,7 +25,7 @@ export function StickyNote() {
         style={{ fontFamily: 'Caveat, cursive' }}
       >
         <div className="absolute inset-x-0 top-0 h-6 bg-[#f3cf4a]/80" />
-        <p className="text-3xl leading-snug text-[#4a3a0e]">Forgot it again? Same as always. your fav reindeer.</p>
+        <p className="text-3xl leading-snug text-[#4a3a0e]">Forgot it again? Same as always. Your favourite reindeer.</p>
       </motion.div>
     </div>
   )
@@ -73,7 +73,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         </span>
       </div>
       <div className="relative z-10 font-display text-[3.4rem] leading-none font-bold tracking-tight [text-shadow:0_3px_16px_rgba(0,0,0,0.35)]">09:41</div>
-      <div className="relative z-10 mt-1 text-sm text-white/75">Friday, 24 December</div>
+      <div className="relative z-10 mt-1 text-sm text-white/75">Thursday, 24 December</div>
       {/* user */}
       <div className="relative z-10 mt-5 mb-2 rounded-full p-1 ring-2 ring-white/50 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5)]">
         <Portrait who="santa" size={68} mood="neutral" />
@@ -127,7 +127,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 const MAILS = [
   { from: 'North Pole Rail', subject: 'Booking confirmed', preview: 'Your train ticket is confirmed…', time: '09:12', unread: true, active: true },
   { from: 'Reindeer Feed Co.', subject: 'Your carrots have shipped', preview: 'Order #4821 is on its way…', time: 'Yesterday', unread: false },
-  { from: 'Mrs Claus', subject: 'Don\'t forget the cookies', preview: 'Twelve this year, please…', time: 'Yesterday', unread: false },
+  { from: 'Mrs Claus', subject: 'Don’t forget the cookies', preview: 'Twelve this year, please…', time: 'Yesterday', unread: false },
   { from: 'Elf Payroll', subject: 'Overtime for December', preview: 'Thank you for all your hard…', time: 'Mon', unread: false },
 ]
 
@@ -245,7 +245,7 @@ function MailApp({ onContinue }: { onContinue: () => void }) {
               <span className="text-navy/50">To</span>
               <span className="font-display text-base font-bold text-evergreen">ROVANIEMI</span>
               <span className="text-navy/50">Departs</span>
-              <span className="font-semibold">09:45 · Platform 2</span>
+              <span className="font-semibold">09:45 · Platform 5</span>
             </div>
           </div>
           <button type="button" className="btn btn-green mt-3 w-full" onClick={onContinue}>

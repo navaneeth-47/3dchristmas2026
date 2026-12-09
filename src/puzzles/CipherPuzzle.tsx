@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { playSfx } from '../audio/sound'
-import { AnswerForm, normalize } from '../components/PuzzleContainer'
+import { AnswerForm } from '../components/PuzzleContainer'
+import { isToyFactory } from './answers'
 
 export const ENCODED = 'WRB IDFWRUB'
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -26,19 +27,24 @@ function AlphabetStrip() {
           </button>
         </div>
       </div>
-      <div className="overflow-x-auto no-scrollbar">
-        <div className="grid min-w-[540px] grid-cols-[repeat(26,minmax(0,1fr))] gap-[2px] font-type text-base sm:text-lg">
-          {[...ALPHABET].map((_, i) => {
-            const ch = ALPHABET[(i + shift) % 26]
-            return (
-              <motion.div key={`t${i}`} layout className="rounded-t-md bg-white py-1 text-center text-navy">
-                {ch}
-              </motion.div>
-            )
-          })}
-          {[...ALPHABET].map((ch) => (
-            <div key={`b${ch}`} className="rounded-b-md bg-navy py-1 text-center text-gold">
-              {ch}
+      {/* One line of 26 when there’s room; on a narrow popup it wraps into two halves (A–M, N–Z), so no letter is cut off. */}
+      <div className="@container">
+        <div className="flex flex-col gap-2 font-type text-base @[540px]:flex-row @[540px]:gap-[2px] sm:text-lg">
+          {[0, 13].map((from) => (
+            <div key={from} className="grid flex-1 grid-cols-[repeat(13,minmax(0,1fr))] gap-[2px]">
+              {Array.from({ length: 13 }, (_, k) => {
+                const i = from + k
+                return (
+                  <motion.div key={`t${i}`} layout className="rounded-t-md bg-white py-1 text-center text-navy">
+                    {ALPHABET[(i + shift) % 26]}
+                  </motion.div>
+                )
+              })}
+              {Array.from({ length: 13 }, (_, k) => (
+                <div key={`b${from + k}`} className="rounded-b-md bg-navy py-1 text-center text-gold">
+                  {ALPHABET[from + k]}
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -84,12 +90,12 @@ export function CipherPuzzle({ onSolved }: { onSolved: () => void }) {
         label="Decoded message"
         placeholder="What does the note say?"
         uppercase
-        check={(v) => normalize(v) === 'toyfactory'}
+        check={isToyFactory}
         onCorrect={() => {
           setDecoded(true)
           setTimeout(onSolved, 2200)
         }}
-        wrongText="That doesn't decode the note."
+        wrongText="That doesn’t decode the note."
         successText="Decoded!"
       />
     </div>

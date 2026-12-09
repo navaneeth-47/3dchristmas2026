@@ -24,7 +24,7 @@ export function usePuzzleEvent(kind: 'solved' | 'wrong', handler: () => void) {
   })
 }
 
-/** True for `ms` after each solved puzzle (drives the progress light's flare). */
+/** True for `ms` after each solved puzzle (drives the progress light’s flare). */
 export function useFlare(ms = 2400) {
   const [on, setOn] = useState(0)
   usePuzzleEvent('solved', () => setOn((n) => n + 1))

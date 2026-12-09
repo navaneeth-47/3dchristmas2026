@@ -22,12 +22,12 @@ function useMedia(query: string) {
 export function DesktopOnly({ children }: { children: ReactNode }) {
   const touch = useMedia(TOUCH_QUERY)
   const narrow = useMedia(NARROW_QUERY) && !touch
-  // The leaderboard clock doesn't run while the "widen your window" notice covers the game.
+  // The leaderboard clock doesn’t run while the "widen your window" notice covers the game.
   useEffect(() => {
     holdClock(narrow)
   }, [narrow])
   if (touch) return <Notice title="Please open this on a PC or laptop" text="This detective adventure needs a bigger screen and a mouse to find all the clues. See you there, Detective!" />
-  // Narrowing the window (e.g. snapping it to half the screen) keeps the game mounted, so an open puzzle isn't lost.
+  // Narrowing the window (e.g. snapping it to half the screen) keeps the game mounted, so an open puzzle isn’t lost.
   return (
     <>
       {children}

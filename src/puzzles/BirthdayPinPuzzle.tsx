@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react'
 import { C } from '../art/props'
 import { playSfx } from '../audio/sound'
 import { celebrate, fumble } from '../state/celebrate'
+import { dialogueLayer } from '../state/dialogueLayer'
 
 export const PIN = '812'
 
 /* ---------- The wall calendar ---------- */
 
 const MARKS: Record<number, { icon: string; note: string; color: string; shape: 'circle' | 'cross' | 'box' }> = {
-  8: { icon: '🎂', note: "Boss's Birthday", color: C.red, shape: 'circle' },
+  8: { icon: '🎂', note: "Boss’s Birthday", color: C.red, shape: 'circle' },
   18: { icon: '📦', note: 'Delivery Due', color: '#2F6F9E', shape: 'box' },
   25: { icon: '❌', note: 'Christmas Delivery Cancelled', color: C.redDark, shape: 'cross' },
 }
@@ -93,14 +94,18 @@ export function Keypad({ onUnlock }: { onUnlock: () => void }) {
   const [code, setCode] = useState('')
   const [state, setState] = useState<'idle' | 'error' | 'ok'>('idle')
   const [shake, setShake] = useState(0)
+  // A wrong PIN stays on screen in red until the next press, which starts a new one straight away.
+  const [wrong, setWrong] = useState(false)
 
   const press = (k: string) => {
     if (state === 'ok') return
     playSfx('key')
     if (state === 'error') setState('idle')
-    if (k === 'C') setCode('')
-    else if (k === 'OK') submit()
-    else if (code.length < 3) setCode((c) => c + k)
+    setWrong(false)
+    if (k === 'DEL') setCode((c) => (wrong ? '' : c.slice(0, -1)))
+    else if (k === 'OK') {
+      if (!wrong) submit()
+    } else setCode((c) => (wrong ? k : c.length < 3 ? c + k : c))
   }
 
   const submit = () => {
@@ -120,25 +125,25 @@ export function Keypad({ onUnlock }: { onUnlock: () => void }) {
       setShake((s) => s + 1)
       playSfx('error')
       fumble()
-      setTimeout(() => setCode(''), 600)
+      setWrong(true)
     }
   }
 
   // Physical keyboard support.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // the hint dialogue, when open over the keypad, takes the keys
+      if (dialogueLayer.get().hint) return
       if ((e.target as HTMLElement | null)?.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return
       if (/^[0-9]$/.test(e.key)) press(e.key)
-      else if (e.key === 'Backspace') {
-        playSfx('key')
-        setCode((c) => c.slice(0, -1))
-      } else if (e.key === 'Enter') press('OK')
+      else if (e.key === 'Backspace' || e.key === 'Delete') press('DEL')
+      else if (e.key === 'Enter') press('OK')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK']
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'DEL', '0', 'OK']
   return (
     <div className="mx-auto w-full max-w-[19rem]">
       <div
@@ -162,11 +167,11 @@ export function Keypad({ onUnlock }: { onUnlock: () => void }) {
               whileTap={{ scale: 0.92 }}
               onClick={() => press(k)}
               className={`h-14 cursor-pointer rounded-xl font-display text-2xl font-bold shadow-[0_3px_0_rgba(0,0,0,0.35)] ${
-                k === 'OK' ? 'bg-evergreen text-white' : k === 'C' ? 'bg-[#6B7A8F] text-white' : 'bg-[#E9EDF2] text-navy'
+                k === 'OK' ? 'bg-evergreen text-white' : k === 'DEL' ? 'bg-[#6B7A8F] text-white' : 'bg-[#E9EDF2] text-navy'
               }`}
-              aria-label={k === 'C' ? 'Clear' : k === 'OK' ? 'Enter' : k}
+              aria-label={k === 'DEL' ? 'Delete the last digit' : k === 'OK' ? 'Enter' : k}
             >
-              {k === 'OK' ? '✓' : k}
+              {k === 'OK' ? '✓' : k === 'DEL' ? '⌫' : k}
             </motion.button>
           ))}
         </div>
