@@ -13,8 +13,8 @@ import { useProgress } from '../state/progress'
 import { clayAsset } from '../components/clayAsset'
 import { Snow } from '../components/Snow'
 
-// Testing aid: on while developing, or on the live site when the URL has ?test.
-const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
+// Testing aid: only while developing (on the live site ?test would spoil every answer).
+const TEST_MODE = import.meta.env.DEV
 const ALL_BELLS = ['l1', 'l3', 'l5', 'l6', 'l8']
 const ALL_LOGOS = ['mug', 'shirt', 'slate']
 
@@ -50,7 +50,7 @@ export default function FinalScreen({
   onPlayAgain: () => void
   onRevisit?: (level: number) => void
 }) {
-  const { progress } = useProgress()
+  const { progress, update } = useProgress()
   const bells = (progress.eggs ?? []).length
   const allBells = bells >= BELL_TOTAL
   const logos = (progress.logos ?? []).length
@@ -125,8 +125,28 @@ export default function FinalScreen({
                 {progress.result.best < progress.finalMs - 999 && <span className="font-normal text-white/75"> (your best: {formatTime(progress.result.best)})</span>}
               </>
             )}
-            {!progress.submitted && <span className="font-normal text-white/75"> · saving…</span>}
+            {!progress.submitted && !progress.submitFailed && <span className="font-normal text-white/75"> · saving…</span>}
           </motion.p>
+        )}
+        {progress.timed && progress.finalMs != null && progress.submitFailed && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="frost-solid mt-2 flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-4 text-sm font-semibold"
+          >
+            Couldn’t save your time to the leaderboard.
+            <button
+              type="button"
+              className="rounded-full bg-gold px-3 py-1 font-display text-xs font-bold tracking-wide text-[#3a2a10] uppercase shadow-[inset_0_-2px_0_rgba(0,0,0,0.15)] transition hover:brightness-110"
+              onClick={() => {
+                playSfx('click')
+                update((p) => ({ ...p, submitFailed: false }))
+              }}
+            >
+              Retry
+            </button>
+          </motion.div>
         )}
         <motion.div
           initial={{ opacity: 0, y: 14 }}

@@ -14,10 +14,15 @@ import { preloadClayFX } from './components/LazyClayFX'
 import { ALT_LEVELS, levelMeta } from './data/levels'
 import type { LevelProps } from './levels/types'
 import { StartScreen } from './screens/StartScreen'
-import { RejectedError, submitTime } from './data/leaderboard'
+import { RejectedError, retryDelay, startRun, submitTime } from './data/leaderboard'
 import { clockMs, resetClock, startClock, stopClock } from './state/clock'
 import { getPlayer, pickFlow, savePlayerName } from './state/player'
 import { ProgressProvider, useProgress } from './state/progress'
+import { playHere, useActiveTab } from './state/tabs'
+import { Portrait } from './art/characters'
+
+/** Tries before a finishing time is given up and the final screen offers a Retry. */
+const SUBMIT_TRIES = 8
 
 // Each soft clay 3D level is its own chunk, fetched only when needed (and prefetched one level ahead).
 const LEVEL_LOADERS: Record<number, () => Promise<{ default: ComponentType<LevelProps> }>> = {
@@ -101,27 +106,61 @@ function Game() {
     return stopClock
   }, [clockOn])
 
-  // Send the finishing time once (retried on the final screen if the network failed).
-  const { timed, finalMs, submitted } = progress
-  const [retry, setRetry] = useState(0)
+  // A timed game asks the server for a run as soon as it starts: the server keeps the start time, so
+  // it can tell a real finishing time from a made-up one. Retried quietly while the player plays.
+  const { timed, started, finalMs, submitted, submitFailed, runId } = progress
   useEffect(() => {
-    if (!timed || finalMs == null || submitted) return
-    const player = getPlayer()
-    if (!player.name) return
+    if (!timed || !started || finalMs != null || runId) return
+    const playerId = getPlayer().id
     let live = true
+    let tries = 0
     let again: ReturnType<typeof setTimeout> | undefined
-    submitTime(player.id, player.name, finalMs)
-      .then((r) => live && update((p) => ({ ...p, submitted: true, result: { rank: r.rank, best: r.best } })))
-      .catch((e) => {
-        if (!live) return
-        if (e instanceof RejectedError) update((p) => ({ ...p, submitted: true, result: null }))
-        else again = setTimeout(() => setRetry((n) => n + 1), 10000) // offline or server hiccup: try again
-      })
+    const attempt = () =>
+      startRun(playerId)
+        .then((id) => live && update((p) => (p.timed && !p.runId && p.finalMs == null ? { ...p, runId: id } : p)))
+        .catch((e) => {
+          if (live && !(e instanceof RejectedError) && ++tries < SUBMIT_TRIES) again = setTimeout(attempt, retryDelay(tries - 1))
+        })
+    attempt()
     return () => {
       live = false
       clearTimeout(again)
     }
-  }, [timed, finalMs, submitted, retry, update])
+  }, [timed, started, finalMs, runId, update])
+
+  // Send the finishing time once. Network trouble, timeouts and throttling (408/429/5xx) are retried
+  // with growing, jittered waits; after SUBMIT_TRIES, or a refusal, the final screen shows a Retry.
+  // The run id lets the server ignore a repeat, so a retry after a lost answer is never counted twice.
+  useEffect(() => {
+    if (!timed || finalMs == null || submitted || submitFailed) return
+    const player = getPlayer()
+    let live = true
+    let tries = 0
+    let again: ReturnType<typeof setTimeout> | undefined
+    let run = runId
+    const fail = () => update((p) => ({ ...p, submitFailed: true }))
+    if (!player.name) {
+      fail()
+      return
+    }
+    const attempt = async () => {
+      try {
+        // no run yet (its request failed while playing): ask now
+        run ??= await startRun(player.id)
+        const r = await submitTime(run, player.id, player.name, finalMs)
+        if (live) update((p) => ({ ...p, submitted: true, submitFailed: false, result: { rank: r.rank, best: r.best } }))
+      } catch (e) {
+        if (!live) return
+        if (e instanceof RejectedError || ++tries >= SUBMIT_TRIES) fail()
+        else again = setTimeout(attempt, retryDelay(tries - 1))
+      }
+    }
+    void attempt()
+    return () => {
+      live = false
+      clearTimeout(again)
+    }
+  }, [timed, finalMs, submitted, submitFailed, runId, update])
 
   const finishLevel = useCallback(() => {
     const done = level
@@ -222,7 +261,24 @@ function Game() {
   )
 }
 
+/** Shown in a tab whose game was opened in another tab (only one tab keeps the clock). */
+function OtherTabNotice() {
+  return (
+    <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#1c2a45] to-navy-deep px-6 text-center text-white">
+      <div className="rounded-full bg-gradient-to-b from-gold/70 to-gold/20 p-1">
+        <Portrait who="pip" size={96} mood="thinking" />
+      </div>
+      <h1 className="mt-6 font-display text-3xl leading-tight font-bold">The game is open in another tab</h1>
+      <p className="mt-3 max-w-sm font-display text-lg text-white/85">Your clock and progress carry on there. Play in one tab at a time.</p>
+      <button type="button" className="btn btn-red mt-6 px-7" onClick={playHere}>
+        Play in this tab
+      </button>
+    </div>
+  )
+}
+
 export default function App() {
+  const activeTab = useActiveTab()
   return (
     <DesktopOnly>
       <ClickSparkles />
@@ -230,10 +286,16 @@ export default function App() {
       <PipQuip />
       <CollectFly />
       <ProgressProvider>
-        {/* the toasts read progress (their "all found" message depends on bells and logos together) */}
-        <BellToast />
-        <LogoToast />
-        <Game />
+        {activeTab ? (
+          <>
+            {/* the toasts read progress (their "all found" message depends on bells and logos together) */}
+            <BellToast />
+            <LogoToast />
+            <Game />
+          </>
+        ) : (
+          <OtherTabNotice />
+        )}
       </ProgressProvider>
     </DesktopOnly>
   )

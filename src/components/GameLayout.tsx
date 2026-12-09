@@ -8,8 +8,8 @@ import { LogoCounter } from './CatalystEggs'
 import { HintButton } from './HintButton'
 import { LeaderboardButton } from './Leaderboard'
 
-// Testing aid: on while developing, or on the live site when the URL has ?test.
-const TEST_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
+// Testing aid: only while developing (on the live site ?test showed skip buttons that spoil every answer).
+const TEST_MODE = import.meta.env.DEV
 
 // The phase each level reaches once its puzzle is solved. Level 8's answer is the door PIN;
 // the rescue and lockdown that follow still play out.

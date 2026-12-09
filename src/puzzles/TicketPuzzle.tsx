@@ -7,7 +7,10 @@ import { usePuzzleState } from '../state/progress'
 
 const TW = 600
 const TH = 260
+/** How close (in screen pixels) a piece must be dropped to its place to snap in. */
 const SNAP = 34
+/** The board never shrinks below this much of its full size; on short windows the popup scrolls instead. */
+const MIN_SCALE = 0.55
 
 type Pt = [number, number]
 type LayoutName = 'wide' | 'tall'
@@ -302,7 +305,8 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
     const [tx, ty] = target(i)
     const [x, y] = state.pos[i]
     const next = { ...state, pos: [...state.pos], placed: [...state.placed] }
-    if (Math.hypot(x - tx, y - ty) < SNAP) {
+    // SNAP is in screen pixels, so a scaled-down board is as forgiving as a full-size one.
+    if (Math.hypot(x - tx, y - ty) < SNAP / Math.max(scale, 0.3)) {
       next.pos[i] = [tx, ty]
       next.placed[i] = true
       playSfx('snap')
@@ -316,8 +320,12 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
       <p className="mb-3 text-center font-display text-base text-navy/70">Drag the torn pieces together to rebuild the ticket.</p>
       <div
         ref={wrap}
-        className="relative mx-auto w-full touch-none select-none"
-        style={{ maxWidth: `min(${LAYOUTS.wide.w}px, calc((100dvh - 250px) * ${LAYOUTS.wide.w / LAYOUTS.wide.h}))`, height: L.h * scale }}
+        className="relative mx-auto w-full select-none"
+        // Fits the window's height when it can, but never smaller than MIN_SCALE (a short window scrolls the popup).
+        style={{
+          maxWidth: `max(${LAYOUTS.wide.w * MIN_SCALE}px, min(${LAYOUTS.wide.w}px, calc((100dvh - 250px) * ${LAYOUTS.wide.w / LAYOUTS.wide.h})))`,
+          height: L.h * scale,
+        }}
       >
         <div
           className="absolute top-0 left-0 rounded-3xl bg-[#7E4E30]"
@@ -344,7 +352,8 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
               <div
                 key={i}
                 onPointerDown={onDown(i)}
-                className={placed ? '' : 'cursor-grab active:cursor-grabbing'}
+                // only the pieces take over touch: the rest of the board still scrolls the popup
+                className={placed ? '' : 'cursor-grab touch-none active:cursor-grabbing'}
                 style={{
                   position: 'absolute',
                   left: x,

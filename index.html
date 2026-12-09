@@ -7,6 +7,28 @@
     <meta name="theme-color" content="#24354B" />
     <meta name="description" content="Santa is missing! Join Pip the elf and find him before Christmas." />
     <title>The Last Light of Christmas</title>
+    <script>
+      // This page may be an old cached copy (it is cached for a long time) that names files a newer
+      // release removed. If one of the game's own files fails to load, fetch a fresh copy, once.
+      window.addEventListener(
+        'error',
+        function (e) {
+          var t = e.target
+          var url = t && (t.src || t.href)
+          if (!url || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return
+          if (url.indexOf(location.origin) !== 0 || url.indexOf('/assets/') < 0) return
+          if (/[?&]fresh=/.test(location.search)) return
+          location.replace(location.pathname + '?fresh=' + Date.now() + location.hash)
+        },
+        true,
+      )
+    </script>
+    <style>
+      /* Shown only if the game still hasn't replaced it after a long wait (it failed to load). */
+      .boot-slow { opacity: 0; animation: boot-slow 0s 12s forwards; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #1a2740; color: #fff; font: 600 1.1rem system-ui, sans-serif; text-align: center; padding: 1.5rem; }
+      .boot-slow a { color: #1a2740; background: #f2b630; border-radius: 999px; padding: 0.6rem 1.6rem; text-decoration: none; }
+      @keyframes boot-slow { to { opacity: 1; } }
+    </style>
     <!-- the title-screen picture starts downloading alongside the scripts -->
     <link rel="preload" as="image" href="/src/assets/clay/start-bg.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +39,12 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-slow">
+        <p>The game is taking longer than usual to load.</p>
+        <a href="?fresh=1" onclick="location.replace(location.pathname + '?fresh=' + Date.now()); return false">Reload</a>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

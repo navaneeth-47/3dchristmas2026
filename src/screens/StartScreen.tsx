@@ -101,8 +101,15 @@ export function StartScreen({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
+                aria-describedby={name.trim() && !cleanName(name) ? 'player-name-hint' : undefined}
                 className="mt-3 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-2.5 text-center font-display text-lg font-semibold text-navy outline-none placeholder:font-normal placeholder:text-navy/35 focus:border-xred/60"
               />
+              {/* typed something, but nothing in it can go on the leaderboard (emoji, symbols) */}
+              {name.trim() && !cleanName(name) && (
+                <p id="player-name-hint" className="mt-2 text-sm font-semibold text-xred">
+                  Please use letters or numbers. Emoji and symbols can’t go on the leaderboard.
+                </p>
+              )}
               <div className="mt-4 flex justify-center gap-2">
                 <button type="button" className="btn btn-light btn-sm !border-2 !border-navy/10" onClick={() => setNaming(false)}>
                   Cancel

@@ -2,6 +2,10 @@
 // game (or "Play Again") remembers who is playing.
 const KEY = 'last-light-of-christmas:player'
 
+// Also kept in memory, for browsers that block storage (Safari "Block all cookies", locked-down
+// work profiles): without it every read made a new nameless player and the time was never sent.
+let memory: Player | null = null
+
 export interface Player {
   id: string
   name: string
@@ -24,14 +28,16 @@ export function getPlayer(): Player {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<Player> | null
     if (saved?.id) return { id: saved.id, name: saved.name ?? '', lastFlow: saved.lastFlow, seen: saved.seen }
   } catch {
-    /* fall through to a new id */
+    /* storage blocked or a bad value: use the copy in memory */
   }
+  if (memory) return memory
   const player = { id: makeId(), name: '' }
   savePlayer(player)
   return player
 }
 
 function savePlayer(player: Player) {
+  memory = player
   try {
     localStorage.setItem(KEY, JSON.stringify(player))
   } catch {
@@ -47,10 +53,11 @@ export function savePlayerName(name: string) {
  * Picks the puzzle flow for a new game. A first-time visitor gets any of the three with equal chance
  * (so visitors split 33.3% each). On every replay the player gets a flow they haven't played yet;
  * once they've played all three, the cycle starts again with any flow except the one they just had.
- * `?flow=1`, `2` or `3` in the URL forces one (testing).
+ * While developing, `?flow=1`, `2` or `3` in the URL forces one. Never on the live site: speed-runners
+ * would pick the quickest puzzles and still be ranked.
  */
 export function pickFlow(): 1 | 2 | 3 {
-  const forced = new URLSearchParams(window.location.search).get('flow')
+  const forced = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('flow') : null
   const player = getPlayer()
   const all: (1 | 2 | 3)[] = [1, 2, 3]
   // saves from before this list existed only know the latest flow
@@ -70,12 +77,18 @@ export function pickFlow(): 1 | 2 | 3 {
   return flow
 }
 
-/** What the leaderboard accepts: letters, digits, spaces and a little punctuation, up to 20 characters. */
+/**
+ * What the leaderboard accepts: letters (with their accents and vowel signs, so नमस्ते stays नमस्ते),
+ * digits, spaces and a little punctuation, up to 20 characters. Curly apostrophes become straight ones
+ * (O’Brien → O'Brien). Emoji are dropped: Data Store can't store them. Matches the server's cleanName.
+ */
 export function cleanName(raw: string) {
   return raw
     .normalize('NFKC')
-    .replace(/[^\p{L}\p{N} ._'-]/gu, '')
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[^\p{L}\p{M}\p{N} ._'-]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 20)
+    .trim()
 }

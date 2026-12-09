@@ -14,8 +14,12 @@ function load() {
 
 let base = load()
 let since: number | null = null // performance.now() when the clock last started
+let wanted = false // the game wants the clock running (in a level, a journey or a revisit)
+let held = false // paused anyway: the "widen your window" notice is showing
+let frozen = false // the game was opened in another tab: this tab no longer keeps time
 
 function save() {
+  if (frozen) return
   try {
     localStorage.setItem(KEY, String(Math.round(clockMs())))
   } catch {
@@ -28,15 +32,43 @@ export function clockMs() {
   return base + (since == null ? 0 : performance.now() - since)
 }
 
+function sync() {
+  const on = wanted && !held && !frozen
+  if (on && since == null) {
+    // Another tab may have played on since this tab read the clock: carry on from the saved time.
+    base = Math.max(base, load())
+    since = performance.now()
+  } else if (!on && since != null) {
+    base = clockMs()
+    since = null
+    save()
+  }
+}
+
 export function startClock() {
-  if (since == null) since = performance.now()
+  wanted = true
+  sync()
 }
 
 export function stopClock() {
-  if (since == null) return
-  base = clockMs()
-  since = null
-  save()
+  wanted = false
+  sync()
+}
+
+/** Pauses the clock while something outside the game covers it (true), then lets it run again (false). */
+export function holdClock(hold: boolean) {
+  held = hold
+  sync()
+}
+
+/** Saves the time one last time and stops keeping it in this tab (the game moved to another tab). */
+export function freezeClock() {
+  if (since != null) {
+    base = clockMs()
+    since = null
+    save()
+  }
+  frozen = true
 }
 
 export function resetClock() {

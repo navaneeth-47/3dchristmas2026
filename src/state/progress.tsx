@@ -22,8 +22,12 @@ export interface Progress {
   timed: boolean
   /** The finishing time, set when the last level is solved. */
   finalMs: number | null
-  /** The leaderboard has answered for this run (or refused it), so it isn't sent again. */
+  /** The leaderboard has accepted this run's time, so it isn't sent again. */
   submitted: boolean
+  /** Sending the time failed for good (or too many tries); the final screen offers a Retry. */
+  submitFailed: boolean
+  /** The server's id for this run, asked for when the game starts (the server times the run too). */
+  runId: string | null
   /** Where the finishing time placed on the leaderboard. */
   result: { rank: number; best: number } | null
   /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
@@ -49,6 +53,8 @@ const fresh = (): Progress => ({
   timed: false,
   finalMs: null,
   submitted: false,
+  submitFailed: false,
+  runId: null,
   result: null,
   alt: [],
   alt3: [],
