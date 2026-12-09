@@ -132,7 +132,7 @@ const ALT_HINTS: Record<number, StageHints> = {
     default: [
       { who: 'pip', text: 'Nicholas wanted only the right person to read this.', mood: 'thinking', pose: 'think' },
       { who: 'pip', text: 'One word fits all three gaps in each row.', mood: 'thinking' },
-      { who: 'pip', text: 'The first row: something you play with.', mood: 'determined' },
+      { who: 'pip', text: 'Row 1 looks like something that rhymes with “soy”, and row 2 is where things get made.', mood: 'determined' },
     ],
     done: solved,
   },

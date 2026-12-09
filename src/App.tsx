@@ -254,6 +254,8 @@ function Game() {
             backLabel={screen.back === 'final' ? 'Back to the ending' : 'Back to the game'}
             onGo={(l) => setScreen({ ...screen, level: l })}
             onBack={() => setScreen(screen.back === 'final' ? { name: 'final' } : { name: 'level' })}
+            // during the game, the next arrow on the last solved room returns to the current puzzle
+            onPastLast={screen.back === 'level' ? () => setScreen({ name: 'level' }) : undefined}
           />
         )}
       </Suspense>

@@ -24,6 +24,7 @@ export default function RevisitRoom({
   backLabel,
   onGo,
   onBack,
+  onPastLast,
 }: {
   level: number
   /** The latest room that can be revisited. */
@@ -31,6 +32,8 @@ export default function RevisitRoom({
   backLabel: string
   onGo: (level: number) => void
   onBack: () => void
+  /** When given, the next-room arrow on the last room leads here (back to the level being played). */
+  onPastLast?: () => void
 }) {
   const { progress } = useProgress()
   const [browser, setBrowser] = useState(false)
@@ -38,6 +41,8 @@ export default function RevisitRoom({
   const cfg = (flow3 && ROOMS_F3[level]) || ROOMS[level]
   // A general hint only: it never says what (if anything) is hidden in this particular room.
   const note = 'Free roam: navigate using the arrows above to find the hidden easter eggs.'
+  const nextIsGame = level >= last && !!onPastLast
+  const nextLabel = nextIsGame ? 'Back to the current puzzle' : 'Next room'
   return (
     <div className="relative h-full bg-navy-deep">
       <header className="game-header pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pt-[max(0.6rem,env(safe-area-inset-top))] text-white sm:px-5">
@@ -61,10 +66,10 @@ export default function RevisitRoom({
           <button
             type="button"
             className="icon-btn icon-btn-glass disabled:opacity-35"
-            aria-label="Next room"
-            title="Next room"
-            disabled={level >= last}
-            onClick={() => onGo(level + 1)}
+            aria-label={nextLabel}
+            title={nextLabel}
+            disabled={level >= last && !nextIsGame}
+            onClick={() => (nextIsGame ? onPastLast?.() : onGo(level + 1))}
           >
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
               <path d="M7.5 4 L13.5 10 L7.5 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
