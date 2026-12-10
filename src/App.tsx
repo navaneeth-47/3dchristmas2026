@@ -146,7 +146,7 @@ function Game() {
         // no run yet (its request failed while playing): ask now
         run ??= await startRun(player.id)
         const r = await submitTime(run, player.id, player.name, finalMs)
-        if (live) update((p) => ({ ...p, submitted: true, submitFailed: false, result: { rank: r.rank, best: r.best } }))
+        if (live) update((p) => ({ ...p, submitted: true, submitFailed: false, result: { rank: r.rank, best: r.best, timeMs: r.timeMs } }))
       } catch (e) {
         if (!live) return
         if (e instanceof RejectedError || ++tries >= SUBMIT_TRIES) fail()

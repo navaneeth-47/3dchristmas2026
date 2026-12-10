@@ -26,8 +26,8 @@ Progress is saved in `localStorage` (versioned, so older saves are migrated rath
 - **Eight levels**, each one room with a few clickable objects, a short dialogue with Pip and one puzzle. Each level has a hint button.
 - **Three puzzle flows.** Levels 1, 2, 3 and 5 have alternate puzzles. A new player gets one of the three flows at random; each replay brings a flow they haven't played yet.
 - **Hidden extras:** golden bells and Catalyst logos are tucked into the rooms. Finding them all unlocks a gift. Play again keeps what you found.
-- **Timed runs and leaderboard:** a timed game's clock runs from the first level to the last (including time spent on the menu) and the finishing time is posted to the leaderboard.
-- **Made for PCs and laptops.** Phones and tablets see a notice asking them to switch; a desktop window narrower than 900 px is asked to widen, and the clock waits meanwhile.
+- **Timed runs and leaderboard:** the leaderboard counts real time from the start of a timed game to the finish, measured by the server, so time on the menu or with the tab closed still counts.
+- **Made for PCs and laptops.** Phones and tablets see a notice asking them to switch, with the link to share or copy; a desktop window narrower than 900 px is asked to widen. Every scene always fits its full width on screen, whatever the window shape.
 - **Sound:** all sound is synthesised with Web Audio. Sound effects are on, music is off until the player turns it on, and music pauses in a background tab. Sound is never needed to solve a puzzle.
 - **Accessibility:** hotspots are reachable by screen readers, puzzles can be done with the keyboard (the jigsaw moves with arrow keys), popups hold and return focus, and the reduced-motion setting is respected.
 
@@ -51,7 +51,7 @@ Dates, numbers and other clue text are SVG/HTML text, never baked into images.
 
 An Advanced I/O function on Catalyst by Zoho, in `functions/leaderboard/`, deploy with `catalyst deploy --only functions:leaderboard`. It stores times in the Data Store tables `Leaderboard` and `Runs`.
 
-- When a timed game starts, the game opens a *run*; the server records its start time and only accepts a finishing time that fits inside that run, with a minimum time.
+- When a timed game starts, the game opens a *run* and the server records its start time. The time that counts is the server's own (real time from start to finish); the game's clock only counts if it is longer, when the run was opened a little late. Times longer than the run, or under a minimum, are refused.
 - New runs are limited per player (10 in 10 minutes), with a much higher per-IP ceiling against scripts, so a whole office sharing one address can play at once.
 - Failed posts are retried with growing, jittered waits and a Retry button; the run id makes repeats harmless.
 - The board never sends player ids; it marks the asker's own row.

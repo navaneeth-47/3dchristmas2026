@@ -57,11 +57,19 @@ export async function startRun(playerId: string): Promise<string> {
   return r.runId
 }
 
-/** Sends a finishing time. The run id makes it safe to send again: the server answers a repeat the same way. */
-export async function submitTime(runId: string, playerId: string, name: string, timeMs: number): Promise<{ rank: number; best: number }> {
+/**
+ * Sends a finishing time. The run id makes it safe to send again: the server answers a repeat the same way.
+ * The server decides the time that counts (real time since the run started) and returns it as timeMs.
+ */
+export async function submitTime(
+  runId: string,
+  playerId: string,
+  name: string,
+  timeMs: number,
+): Promise<{ rank: number; best: number; timeMs?: number }> {
   const r = await post({ runId, playerId, name, timeMs: Math.round(timeMs) })
   if (typeof r?.rank !== 'number' || typeof r?.best !== 'number') throw new Error('leaderboard: bad answer')
-  return r
+  return { rank: r.rank, best: r.best, timeMs: Number.isFinite(r.timeMs) ? r.timeMs : undefined }
 }
 
 /** Wait before retry number `attempt` (0-based): 2 s, 4 s, 8 s … up to a minute, with jitter so players don’t retry in lockstep. */

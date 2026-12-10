@@ -1,18 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
 
 export const SCENE_W = 1600
 export const SCENE_H = 900
 
 /**
- * Renders a 1600×900 illustrated scene. On wide screens it is fitted to the
- * available space; on narrow/portrait screens it fills the height and can be
- * panned sideways, so small clues stay large enough to find and tap.
+ * Renders a 1600×900 illustrated scene, always fitted so its full width is on screen: clues sit
+ * right up to the left and right edges (the Level 8 keypad is at the far right), so the sides are
+ * never trimmed. Taller windows get bands above and below; wider ones may zoom in a little,
+ * trimming only the ceiling and floor.
  */
 export function InteractiveScene({
   children,
   bg = '#24354B',
-  focusX = SCENE_W / 2,
   label,
   overlay,
   fill,
@@ -20,19 +20,16 @@ export function InteractiveScene({
 }: {
   children: ReactNode
   bg?: string
-  /** Scene x-coordinate to centre on when the scene is wider than the screen. */
-  focusX?: number
   label: string
   /** HTML layered on top of the scene, positioned in scene coordinates (0–1600, 0–900). */
   overlay?: ReactNode
   /** Image shown soft and blurred behind the scene, so wide screens have no empty side bands. */
   fill?: string
-  /** On wide screens, zoom in up to this fraction (e.g. 0.08) to fill more width, trimming mostly from the top. */
+  /** On screens wider than 16:9, zoom in up to this fraction (e.g. 0.08) to fill more width, trimming the ceiling and floor. */
   zoom?: number
 }) {
   const outer = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
-  const [hint, setHint] = useState(false)
 
   useLayoutEffect(() => {
     const el = outer.current
@@ -46,40 +43,19 @@ export function InteractiveScene({
   }, [])
 
   const aspect = SCENE_W / SCENE_H
-  let w: number
-  let h: number
-  const panning = box.w > 0 && box.w / box.h < 1.25
-  if (panning) {
-    h = box.h
-    w = h * aspect
-  } else {
-    // Fit the whole scene, then (if allowed) zoom toward covering the screen in either direction:
-    // wide monitors fill their width, 16:10 laptops fill their height.
-    const fit = Math.min(box.w, box.h * aspect)
-    const cover = Math.max(box.w, box.h * aspect)
-    w = zoom > 0 ? Math.min(cover, fit * (1 + zoom)) : fit
-    h = w / aspect
-  }
+  // Fit the whole scene, then (if allowed) zoom in, but never wider than the window: a 16:10 laptop,
+  // a 4:3 screen or a tall half-screen window shows every object, with bands above and below.
+  const fit = Math.min(box.w, box.h * aspect)
+  const w = zoom > 0 ? Math.min(box.w, fit * (1 + zoom)) : fit
+  const h = w / aspect
   // When zoomed past the height, trim more from the floor than the top so wall details stay in view.
-  const top = panning ? 0 : h > box.h ? -(h - box.h) * 0.3 : (box.h - h) / 2
-
-  useEffect(() => {
-    const el = outer.current
-    if (!el || !panning) return
-    el.scrollLeft = Math.max(0, (focusX / SCENE_W) * w - box.w / 2)
-    setHint(true)
-    const t = setTimeout(() => setHint(false), 3200)
-    return () => clearTimeout(t)
-    // Re-centre only when the layout mode or size changes, not on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panning, Math.round(w)])
+  const top = h > box.h ? -(h - box.h) * 0.3 : (box.h - h) / 2
 
   return (
     <div
       ref={outer}
-      className={`relative h-full w-full no-scrollbar ${panning ? 'overflow-x-auto overflow-y-hidden' : 'overflow-hidden'}`}
+      className="relative h-full w-full overflow-hidden"
       style={{ background: bg }}
-      onScroll={() => hint && setHint(false)}
     >
       {box.w > 0 && (
         <div
@@ -87,12 +63,11 @@ export function InteractiveScene({
           style={{
             width: w,
             height: h,
-            marginLeft: panning ? 0 : (box.w - w) / 2, // negative when zoomed past the width: trims both sides evenly
+            marginLeft: (box.w - w) / 2,
             marginTop: top,
           }}
         >
           {fill &&
-            !panning &&
             [-1, 1].map((side) => (
               // The backdrop’s outermost strip, stretched outward, blurred and faded: the room carries on
               // softly into any side space without repeating its objects.
@@ -128,11 +103,6 @@ export function InteractiveScene({
               {overlay}
             </div>
           )}
-        </div>
-      )}
-      {panning && hint && (
-        <div className="pointer-events-none fixed left-1/2 top-24 z-20 -translate-x-1/2 rounded-full bg-navy/75 px-4 py-2 text-sm font-bold text-white shadow-lg ring-1 ring-white/10 backdrop-blur">
-          ← Swipe to look around →
         </div>
       )}
     </div>

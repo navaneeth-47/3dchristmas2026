@@ -37,7 +37,8 @@ export interface Progress {
   /** The server’s id for this run, asked for when the game starts (the server times the run too). */
   runId: string | null
   /** Where the finishing time placed on the leaderboard. */
-  result: { rank: number; best: number } | null
+  /** The leaderboard's answer; timeMs is the time the server counted (it can be longer than the game's clock). */
+  result: { rank: number; best: number; timeMs?: number } | null
   /** Levels playing their alternate puzzle (Flow 2). Empty means the original puzzles. */
   alt: number[]
   /** Levels playing their third set of puzzles (Flow 3). Empty means flow 1 or 2. */
@@ -105,7 +106,10 @@ export function readSave(raw: unknown): Progress {
     submitted: bool(raw.submitted, d.submitted),
     submitFailed: bool(raw.submitFailed, d.submitFailed),
     runId: typeof raw.runId === 'string' ? raw.runId : null,
-    result: isObj(r) && time(r.rank) != null && time(r.best) != null ? { rank: r.rank as number, best: r.best as number } : null,
+    result:
+      isObj(r) && time(r.rank) != null && time(r.best) != null
+        ? { rank: r.rank as number, best: r.best as number, timeMs: time(r.timeMs) ?? undefined }
+        : null,
     alt: levels(raw.alt),
     alt3: levels(raw.alt3),
     logos: strings(raw.logos),

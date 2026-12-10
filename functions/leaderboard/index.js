@@ -23,9 +23,10 @@ const TOP = 10;
 // No honest run of all eight levels is faster than this (real players' best is about 4:10; kept well
 // below that so a fast replay is never refused).
 const MIN_MS = 2.5 * 60 * 1000;
-const MAX_MS = 24 * 60 * 60 * 1000;
-// The client's clock pauses on the menu, so its time is never more than the real time since the
-// run started; this allows for the run being requested a little after the clock starts.
+// A run left open for days still counts (closing the tab doesn't stop the clock), up to a month.
+const MAX_MS = 30 * 24 * 60 * 60 * 1000;
+// The game asks for its run as the game starts, but the request can land a little late (retries
+// under load), so the game's own clock may run slightly ahead of the server's.
 const START_SLACK_MS = 2 * 60 * 1000;
 // New runs allowed in RATE_WINDOW_MS. Each player (the random id the game keeps in local storage)
 // gets a few: one game takes at least MIN_MS, so a real player never needs more. The id is chosen by
@@ -124,7 +125,7 @@ async function submit(app, zcql, res, body) {
 	if (!ID_RE.test(playerId)) return send(res, 400, { error: 'bad player id' });
 	if (!ROWID_RE.test(runId)) return send(res, 400, { error: 'bad run id' });
 	if (!name) return send(res, 400, { error: 'name required' });
-	if (!Number.isFinite(timeMs) || timeMs < MIN_MS || timeMs > MAX_MS) return send(res, 400, { error: 'time out of range' });
+	if (!Number.isFinite(timeMs) || timeMs < 0 || timeMs > MAX_MS) return send(res, 400, { error: 'time out of range' });
 
 	const run = unwrap(await zcql.executeZCQLQuery(`SELECT ROWID, player_id, started_at, submitted_ms FROM ${RUNS} WHERE ROWID = ${runId}`), RUNS)[0];
 	if (!run || run.player_id !== playerId) return send(res, 400, { error: 'unknown run' });
@@ -136,19 +137,25 @@ async function submit(app, zcql, res, body) {
 		const best = existing ? Number(existing.time_ms) : Number(run.submitted_ms);
 		return send(res, 200, { rank: await rankOf(zcql, best), best, timeMs: Number(run.submitted_ms) });
 	}
-	if (timeMs > Date.now() - Number(run.started_at) + START_SLACK_MS) return send(res, 400, { error: 'time longer than the run' });
+	const elapsed = Date.now() - Number(run.started_at);
+	if (timeMs > elapsed + START_SLACK_MS) return send(res, 400, { error: 'time longer than the run' });
+	// The time that counts is the server's own: real time since the run started, so closing the tab
+	// or claiming less doesn't take time off. The game's clock counts instead when it is longer
+	// (the run was opened a little after the game started).
+	const counted = Math.round(Math.max(timeMs, elapsed));
+	if (counted < MIN_MS || counted > MAX_MS) return send(res, 400, { error: 'time out of range' });
 
-	await app.datastore().table(RUNS).updateRow({ ROWID: run.ROWID, submitted_ms: timeMs });
-	let best = timeMs;
+	await app.datastore().table(RUNS).updateRow({ ROWID: run.ROWID, submitted_ms: counted });
+	let best = counted;
 	if (!existing) {
-		await table.insertRow({ player_id: playerId, player_name: name, time_ms: timeMs });
-	} else if (timeMs < Number(existing.time_ms)) {
-		await table.updateRow({ ROWID: existing.ROWID, player_name: name, time_ms: timeMs });
+		await table.insertRow({ player_id: playerId, player_name: name, time_ms: counted });
+	} else if (counted < Number(existing.time_ms)) {
+		await table.updateRow({ ROWID: existing.ROWID, player_name: name, time_ms: counted });
 	} else {
 		best = Number(existing.time_ms);
 		if (existing.player_name !== name) await table.updateRow({ ROWID: existing.ROWID, player_name: name });
 	}
-	return send(res, 200, { rank: await rankOf(zcql, best), best, timeMs });
+	return send(res, 200, { rank: await rankOf(zcql, best), best, timeMs: counted });
 }
 
 module.exports = async (req, res) => {

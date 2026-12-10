@@ -119,11 +119,14 @@ export default function FinalScreen({
             transition={{ delay: 1.1 }}
             className="frost-solid mt-4 rounded-full px-5 py-2 font-display text-lg font-semibold"
           >
-            Your time: <span className="tabular-nums">{formatTime(progress.finalMs)}</span>
+            {/* once saved, the time the leaderboard counted (closing the tab doesn't stop that clock) */}
+            Your time: <span className="tabular-nums">{formatTime(progress.result?.timeMs ?? progress.finalMs)}</span>
             {progress.result && (
               <>
                 {' · '}#{progress.result.rank} on the leaderboard
-                {progress.result.best < progress.finalMs - 999 && <span className="font-normal text-white/75"> (your best: {formatTime(progress.result.best)})</span>}
+                {progress.result.best < (progress.result.timeMs ?? progress.finalMs) - 999 && (
+                  <span className="font-normal text-white/75"> (your best: {formatTime(progress.result.best)})</span>
+                )}
               </>
             )}
             {!progress.submitted && !progress.submitFailed && <span className="font-normal text-white/75"> · saving…</span>}
