@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { playSfx } from '../audio/sound'
 import { celebrate, fumble } from '../state/celebrate'
 
@@ -63,6 +63,8 @@ export function AnswerForm({
 }) {
   const [value, setValue] = useState('')
   const [state, setState] = useState<'idle' | 'error' | 'success'>('idle')
+  // ties the visible label to the box, so screen readers announce it (not just "edit text")
+  const inputId = useId()
   const [shakeKey, setShakeKey] = useState(0)
 
   const submit = (e: FormEvent) => {
@@ -83,12 +85,14 @@ export function AnswerForm({
   return (
     <form onSubmit={submit} className="w-full">
       <label
+        htmlFor={inputId}
         className={`mb-1.5 block font-display text-sm font-semibold tracking-wide uppercase ${tone === 'dark' ? 'text-winter' : 'text-navy/70'}`}
       >
         {label}
       </label>
       <div key={shakeKey} className={`flex gap-2 ${state === 'error' ? 'shake' : ''}`}>
         <input
+          id={inputId}
           className={`field ${uppercase ? 'uppercase' : ''} ${state === 'success' ? '!border-evergreen' : state === 'error' ? '!border-xred/60' : ''}`}
           value={value}
           onChange={(e) => {

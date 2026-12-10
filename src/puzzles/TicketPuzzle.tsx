@@ -283,45 +283,69 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
 
   const target = (i: number): Pt => [L.slot.x + pieces[i].bbox.x, L.slot.y + pieces[i].bbox.y]
 
+  // The drag lives in a ref as well as in state: pointer events can arrive before React re-renders
+  // (Firefox often delivers pointerup straight after the last pointermove), so the handlers must never
+  // read the position or the dragged piece from a stale render.
+  const dragRef = useRef<{ i: number; dx: number; dy: number; at: Pt } | null>(null)
+
+  const pointAt = (e: PointerEvent<HTMLDivElement>, d: { i: number; dx: number; dy: number }): Pt => {
+    const rect = wrap.current!.getBoundingClientRect()
+    const b = pieces[d.i].bbox
+    const px = (e.clientX - rect.left) / scale - d.dx
+    const py = (e.clientY - rect.top) / scale - d.dy
+    return [Math.max(-b.w / 2, Math.min(L.w - b.w / 2, px)), Math.max(-b.h / 2, Math.min(L.h - b.h / 2, py))]
+  }
+
   const onDown = (i: number) => (e: PointerEvent<HTMLDivElement>) => {
-    if (state.placed[i]) return
+    if (state.placed[i] || dragRef.current) return
+    // Stops Firefox starting a text selection or a native drag of the artwork, which cancels the pointer.
+    e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
     const rect = wrap.current!.getBoundingClientRect()
     const px = (e.clientX - rect.left) / scale
     const py = (e.clientY - rect.top) / scale
-    setDrag({ i, dx: px - state.pos[i][0], dy: py - state.pos[i][1] })
+    const [x0, y0] = stateRef.current.pos[i]
+    const d = { i, dx: px - x0, dy: py - y0, at: [x0, y0] as Pt }
+    dragRef.current = d
+    setDrag({ i, dx: d.dx, dy: d.dy })
     setTop((t) => [...t.filter((k) => k !== i), i])
     playSfx('paper')
   }
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag) return
-    const rect = wrap.current!.getBoundingClientRect()
-    const px = (e.clientX - rect.left) / scale - drag.dx
-    const py = (e.clientY - rect.top) / scale - drag.dy
-    const b = pieces[drag.i].bbox
-    const x = Math.max(-b.w / 2, Math.min(L.w - b.w / 2, px))
-    const y = Math.max(-b.h / 2, Math.min(L.h - b.h / 2, py))
+    const d = dragRef.current
+    if (!d) return
+    const at = pointAt(e, d)
+    d.at = at
     setState((s) => {
       const pos = [...s.pos]
-      pos[drag.i] = [x, y]
-      return { ...s, pos }
+      pos[d.i] = at
+      const next = { ...s, pos }
+      stateRef.current = next
+      return next
     })
   }
 
-  const onUp = () => {
-    if (!drag) return
-    const i = drag.i
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current
+    if (!d) return
+    dragRef.current = null
     setDrag(null)
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+    const i = d.i
+    // Where the pointer let go; a cancelled pointer has no reliable position, so use the last move.
+    const [x, y] = e.type === 'pointerup' ? pointAt(e, d) : d.at
     const [tx, ty] = target(i)
-    const [x, y] = state.pos[i]
-    const next = { ...state, pos: [...state.pos], placed: [...state.placed] }
+    const cur = stateRef.current
+    const next = { ...cur, pos: [...cur.pos], placed: [...cur.placed] }
+    next.pos[i] = [x, y]
     // SNAP is in screen pixels, so a scaled-down board is as forgiving as a full-size one.
     if (Math.hypot(x - tx, y - ty) < SNAP / Math.max(scale, 0.3)) {
       next.pos[i] = [tx, ty]
       next.placed[i] = true
       playSfx('snap')
     }
+    stateRef.current = next
     setState(next)
     setSaved(next)
   }
@@ -396,13 +420,15 @@ export function TicketPuzzle({ onSolved }: { onSolved: () => void }) {
               <div
                 key={i}
                 onPointerDown={onDown(i)}
+                onLostPointerCapture={onUp}
+                onDragStart={(e) => e.preventDefault()}
                 onKeyDown={onKey(i)}
                 role={placed ? undefined : 'button'}
                 tabIndex={placed ? -1 : 0}
                 data-piece={placed ? 'placed' : 'loose'}
                 aria-label={placed ? undefined : `Ticket piece ${i + 1}. Move it with the arrow keys.`}
                 // only the pieces take over touch: the rest of the board still scrolls the popup
-                className={placed ? '' : 'cursor-grab touch-none rounded-md outline-none focus-visible:ring-4 focus-visible:ring-gold active:cursor-grabbing'}
+                className={placed ? 'select-none' : 'cursor-grab touch-none select-none rounded-md outline-none focus-visible:ring-4 focus-visible:ring-gold active:cursor-grabbing'}
                 style={{
                   position: 'absolute',
                   left: x,

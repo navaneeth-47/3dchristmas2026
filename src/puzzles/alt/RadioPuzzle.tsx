@@ -209,6 +209,10 @@ export function RadioPuzzle({ onSolved }: { onSolved: () => void }) {
           <div className="text-xs font-bold tracking-[0.25em] text-white/80 uppercase">Signal clear</div>
           <div className="font-display text-3xl font-bold tracking-[0.12em]">MEET BY LAKE</div>
         </motion.div>
+      ) : heard !== 'clear' ? (
+        // The answer box opens only once the fragments are in order and the message has played clearly,
+        // so the ordering is the puzzle (typing a guess straight away no longer skips it).
+        <p className="text-center font-display text-sm text-white/70">Put the fragments in order and play the message to hear what it says.</p>
       ) : (
         <AnswerForm
           tone="dark"
